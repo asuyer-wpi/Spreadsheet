@@ -13,21 +13,30 @@ import spreadsheet.Model.Cell.CellValue;
 
 import java.util.ArrayList;
 
-/*
+/**
  * Expression interface representing an evaluatable expression in the spreadsheet.
  */
 public interface Expression {
-    /* Evaluates the expression and returns the resulting CellValue.
-     * @return the evaluated CellValue of the expression
-     * Subclasses should implement their own evaluate logic. */
-    public CellValue evaluate();
+  /**
+   * Evaluates the expression and returns the resulting CellValue.
+   * Subclasses should implement their own evaluate logic.
+   * 
+   * @return the evaluated CellValue of the expression
+   */
+  public CellValue evaluate();
 
-    /* Adds one or more operands to the expression.
-     * @param expression the operands to be added to the expression */
-    public void addOperand(Expression... expression);
+  /**
+   * Adds one or more operands to the expression.
+   * 
+   * @param expression the operands to be added to the expression
+   */
+  public void addOperand(Expression... expression);
 
-    /* Retrieves the list of operands associated with the expression.
-     * @return an ArrayList of Expression operands */
-    public ArrayList<Expression> getOperands();
+  /**
+   * Retrieves the list of operands associated with the expression.
+   * 
+   * @return an ArrayList of Expression operands
+   */
+  public ArrayList<Expression> getOperands();
 
 }
