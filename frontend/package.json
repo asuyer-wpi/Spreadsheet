@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "options": {
-    "allowedHosts": ["localhost", ".localhost"],
-    "proxy": "https://localhost:8080/"
+    "proxy": "https://localhost:8080/",
+    "allowedHosts": ["localhost", ".localhost"]
   },
   "dependencies": {
     "@testing-library/dom": "^10.4.1",
