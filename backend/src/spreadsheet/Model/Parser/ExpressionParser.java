@@ -14,13 +14,19 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import spreadsheet.Model.CellRepository;
 import spreadsheet.Model.Cell.CellValue;
+import spreadsheet.Model.Expression.Addition;
+import spreadsheet.Model.Expression.ArithmeticOperation;
+import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Multiplication;
+import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Expression.Terminal;
 
 /**
@@ -304,12 +310,23 @@ public class ExpressionParser {
       String token = outputQueue.poll();
 
       if (isConstant(token)){
-        Expression node = new Terminal(new CellValue(token));
+        Expression node = new Terminal(new CellValue(Double.parseDouble(token)));
         stack.push(node);
       } else if (isCellSymbol(token)){
-        // TODO: Create cell reference Expression and push to stack
+        // Create cell reference Expression and push to stack
       }  else {
-        // TODO: Create operator Expression; pop operands from stack; push operator to stack
+        // Create operator Expression; pop operands from stack; push operator to stack
+        Expression operation;
+        // List<Expression> operands = new ArrayList<>();
+
+        if (isArithmeticSymbol(token)) {
+          // Pop 2 operands from the stack, create operation, then push the operation to
+          // the stack
+          Expression right = stack.pop();
+          Expression left = stack.pop();
+          operation = createArithmeticOperation(token, left, right);
+          stack.push(operation);
+        }
       }
     }
 
@@ -367,6 +384,31 @@ public class ExpressionParser {
         int row = Integer.parseInt(rowString);
         return row-1;
     }
+
+
+  /**
+   * Returns a new ArithmeticOperation that corresponds with the {@code symbol} with the 
+   * {@code left} and {@code right} operands.
+   *
+   * @param symbol The operation symbol
+   * @param left The left operand
+   * @param right The right operand
+   */
+  private static ArithmeticOperation createArithmeticOperation(String symbol,
+    Expression left, Expression right) {
+    if (symbol.equals("+")) {
+      return new Addition(left, right);
+    } else if (symbol.equals("-")) {
+      return new Subtraction(left, right);
+    } else if (symbol.equals("*")) {
+      return new Multiplication(left, right);
+    } else if (symbol.equals("/")) {
+      return new Division(left, right);
+    } else {
+      return null;
+    }
+  }
+
 }
 
     
