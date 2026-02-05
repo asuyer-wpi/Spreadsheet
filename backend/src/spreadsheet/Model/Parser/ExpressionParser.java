@@ -310,7 +310,7 @@ public class ExpressionParser {
       String token = outputQueue.poll();
 
       if (isConstant(token)){
-        Expression node = new Terminal(new CellValue(Double.parseDouble(token)));
+        Expression node = createTerminal(token);
         stack.push(node);
       } else if (isCellSymbol(token)){
         // Create cell reference Expression and push to stack
@@ -407,6 +407,28 @@ public class ExpressionParser {
     } else {
       return null;
     }
+  }
+
+  /**
+   * Returns a new Terminal with the value contained in {@code token}
+   *
+   * @param token The value of the terminal
+   */
+  private static Terminal createTerminal(String token) {
+    Object value;
+
+    // Try parsing as an Integer, then a Double, then revert back to String
+    try {
+      value = Integer.valueOf(token);
+    } catch (NumberFormatException eInt) {
+      try {
+        value = Double.valueOf(token);
+      } catch (NumberFormatException eDouble) {
+        value = token;
+      }
+    }
+
+    return new Terminal(new CellValue(value));
   }
 
 }
