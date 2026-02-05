@@ -19,7 +19,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import spreadsheet.Model.CellRepository;
+import spreadsheet.Model.Cell.CellValue;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Terminal;
 
 /**
  * ExpressionParser is responsible for converting a string literal to a computable "Expression"
@@ -302,7 +304,8 @@ public class ExpressionParser {
       String token = outputQueue.poll();
 
       if (isConstant(token)){
-        // TODO: Create constant Expression and push to stack
+        Expression node = new Terminal(new CellValue(token));
+        stack.push(node);
       } else if (isCellSymbol(token)){
         // TODO: Create cell reference Expression and push to stack
       }  else {

@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2026
- * Created by AndrewSuyer, andrew.suyer@icloud.com
+ * Created by asuyer-wpi, asuyer@wpi.edu
  */
 
 package spreadsheet.Model.Expression;

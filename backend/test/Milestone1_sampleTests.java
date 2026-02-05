@@ -2,6 +2,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import spreadsheet.Model.CellRepository;
 import spreadsheet.Model.Cell.CellValue;
+import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.Terminal;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,11 +16,24 @@ public class Milestone1_sampleTests {
   }
 
   // Milestone 1 sample tests
+
   @Test
   public void terminalNodeTest() {
     Terminal t = new Terminal(new CellValue(2.5));
     Double val = t.evaluate().asDouble();
     assertNotNull(val);
     assertEquals(2.5, val.doubleValue());
+  }
+
+
+  @Test
+  public void additionNodeTest() {
+    Terminal t1 = new Terminal(new CellValue(2.5));
+    Terminal t2 = new Terminal(new CellValue(5.5));
+    Addition a = new Addition(t1, t2);
+    Double result = a.evaluate().asDouble();
+
+    assertNotNull(result);
+    assertEquals(8, result.doubleValue());
   }
 }
