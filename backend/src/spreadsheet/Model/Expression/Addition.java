@@ -21,7 +21,7 @@ public class Addition extends ArithmeticOperation {
     Double right = getRight().evaluate().asDouble();
     
     if (Objects.isNull(left) || Objects.isNull(right)) {
-      throw new RuntimeException("Operands of addition must be convertable to Double");
+      throw new RuntimeException("Operands of Addition must be convertable to Double");
     }
 
     return new CellValue(left + right);
