@@ -128,6 +128,8 @@ public class Milestone1_sampleTests {
     assertEquals(15.0, evaluated.asDouble());
   }
 
+  // The following 7 tests were given
+
   @Test
   public void testEvaluate_constant() {
     String raw = "11.0";
@@ -182,6 +184,32 @@ public class Milestone1_sampleTests {
     Expression expression = ExpressionParser.convertExpression(raw);
     CellValue value = expression.evaluate();
     assertEquals(63.0, value.asDouble());
+  }
+
+  // The following tests were written by me
+
+  @Test
+  public void testEvaluate_SimpleArithmetic6() {
+    String raw = "=4 * (5/2 + (3 - 1) * (-4 + 1/2))";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(-18.0, value.asDouble());
+  }
+
+  @Test
+  public void testEvaluate_SimpleArithmetic7() {
+    String raw = "=4 * (5/2 + (3 - 1) * (-4 + 1/2))";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(-18.0, value.asDouble());
+  }
+
+  @Test
+  public void testEvaluate_SimpleArithmetic8() {
+    String raw = "-5 * 2 + (1 - 6 / (3 - 8 / (3 + 5)))";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(-12, value.asDouble());
   }
 
 }
