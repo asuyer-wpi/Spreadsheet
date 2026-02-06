@@ -5,8 +5,6 @@
 
 package spreadsheet.Model.Expression;
 
-import java.util.Objects;
-
 import spreadsheet.Model.Cell.CellValue;
 
 public class Addition extends ArithmeticOperation {
@@ -17,12 +15,8 @@ public class Addition extends ArithmeticOperation {
 
   @Override
   public CellValue evaluate() {
-    Double left = getLeft().evaluate().asDouble();
-    Double right = getRight().evaluate().asDouble();
-    
-    if (Objects.isNull(left) || Objects.isNull(right)) {
-      throw new RuntimeException("Operands of Addition must be convertable to Double");
-    }
+    Double left = evaluateLeft();
+    Double right = evaluateRight();
 
     return new CellValue(left + right);
   }
