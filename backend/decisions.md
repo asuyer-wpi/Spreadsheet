@@ -39,4 +39,3 @@ protected abstract Double applyOperation(Double left, Double right) {
 }
 ```
 
-

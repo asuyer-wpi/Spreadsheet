@@ -8,6 +8,7 @@ backend/.DS_Store
 .env.test.local
 .env.production.local
 .env
+ltex.dictionary.en-US.txt
 
 # Compiled class file
 *.class
