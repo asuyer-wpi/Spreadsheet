@@ -10,6 +10,9 @@ import spreadsheet.Model.Cell.CellValue;
 import spreadsheet.Model.Expression.*;
 import spreadsheet.Model.Parser.ExpressionParser;
 
+/**
+ * Test parsing an expression then evaluating it
+ */
 public class ParseAndEvaluateTest {
 
   @Test
@@ -35,4 +38,61 @@ public class ParseAndEvaluateTest {
     CellValue value = expression.evaluate();
     assertEquals(-12, value.asDouble());
   }
+
+  @Test
+  public void parserTest4() {
+    String raw = "=2 + 3 * 4";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(14.0, value.asDouble());
+  }
+
+  @Test
+  public void parserTest5() {
+    String raw = "=((2 + 3) * (4 + 5))";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(45.0, value.asDouble());
+  }
+
+  @Test
+  public void parserTest6() {
+    String raw = "=7 - 2 * 3 + 4 / 2";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(3.0, value.asDouble());
+  }
+
+  @Test
+  public void parserTest7() {
+    String raw = "=-1 * (3 + 2) * (4 - 6)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(10.0, value.asDouble());
+  }
+
+  @Test
+  public void parserTest8() {
+    String raw = "=5 + ((1 + 2) * 4) - 3";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(14.0, value.asDouble());
+  }
+
+  @Test
+  public void parserTest9() {
+    String raw = "=8 / 2 / 2";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(2.0, value.asDouble());
+  }
+
+  @Test
+  public void parserTest10() {
+    String raw = "=3 + -2 * (6 / 3 - 1)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(1.0, value.asDouble());
+  }
+
 }
