@@ -5,8 +5,6 @@
 
 package spreadsheet.Model.Expression;
 
-import spreadsheet.Model.Cell.CellValue;
-
 public class Addition extends ArithmeticOperation {
 
   public Addition(Expression left, Expression right) {
@@ -14,11 +12,8 @@ public class Addition extends ArithmeticOperation {
   }
 
   @Override
-  public CellValue evaluate() {
-    Double left = evaluateLeft();
-    Double right = evaluateRight();
-
-    return new CellValue(left + right);
+  protected Double applyOperation(Double left, Double right) {
+    return left + right;
   }
 
 }

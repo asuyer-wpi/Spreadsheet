@@ -5,7 +5,7 @@
 
 package spreadsheet.Model.Expression;
 
-import java.util.Objects;
+import spreadsheet.Model.Cell.CellValue;
 
 public abstract class ArithmeticOperation extends Operation {
 
@@ -14,28 +14,20 @@ public abstract class ArithmeticOperation extends Operation {
     addOperand(left, right);
   }
 
-  /**
-   * Evaluates the left operand of this Operation and returns the value. If the left operand fails
-   * to evaluate, throws a runtime exception.
-   */
-  protected Double evaluateLeft() {
-    Double val = getOperands().get(0).evaluate().asDouble();
-    if (Objects.isNull(val)) {
+  @Override
+  public CellValue evaluate() {
+    Double left = getOperands().get(0).evaluate().asDouble();
+    Double right = getOperands().get(1).evaluate().asDouble();
+    if (left == null || right == null) {
       throw new RuntimeException("Operands of an Arithmetic Operation must be convertable to Double");
     }
-    return val;
+
+    return new CellValue(applyOperation(left, right));
   }
 
   /**
-   * Evaluates the right operand of this Operation and returns the value. If the right operand fails
-   * to evaluate, throws a runtime exception.
+   * Apply this operation to {@code left} and {@code right} operands
    */
-  protected Double evaluateRight() {
-    Double val = getOperands().get(1).evaluate().asDouble();
-    if (Objects.isNull(val)) {
-      throw new RuntimeException("Operands of an Arithmetic Operation must be convertable to Double");
-    }
-    return val;
-  }
+  protected abstract Double applyOperation(Double left, Double right);
 
 }
