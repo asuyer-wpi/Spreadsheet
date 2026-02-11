@@ -39,11 +39,11 @@ public class CellReference implements Expression {
     int endCol = parseCol(endCell);
     int endRow = parseRow(endCell);
 
-    // Get the cells from the cell repository
+    // Get the cells from the cell repository in column-row order (e.g., A1, A2, ..., B1, B2, ...)
     cells = new ArrayList<>();
     CellRepository repository = CellRepository.getInstance();
-    for (int row = startRow; row <= endRow; row++) {
-      for (int col = startCol; col <= endCol; col++) {
+    for (int col = startCol; col <= endCol; col++) {
+      for (int row = startRow; row <= endRow; row++) {
         Cell cell = repository.getReferenceCell(row, col);
         cells.add(cell);
       }

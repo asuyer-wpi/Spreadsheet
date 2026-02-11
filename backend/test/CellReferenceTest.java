@@ -8,8 +8,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.CellRepository;
@@ -25,15 +23,15 @@ public class CellReferenceTest {
     // Put numbers into different cells
     CellRepository.resetInstance();
     repository = CellRepository.getInstance();
-    repository.addCellComponent(1, 1, new Cell(new CellValue(Double.valueOf(123))));  // A1=123
-    repository.addCellComponent(2, 1, new Cell(new CellValue(Double.valueOf(1))));    // A2=1
-    repository.addCellComponent(3, 1, new Cell(new CellValue(Double.valueOf(1.5))));  // A3=1.5
-    repository.addCellComponent(1, 2, new Cell(new CellValue(Double.valueOf(2))));    // B1=2
-    repository.addCellComponent(2, 2, new Cell(new CellValue(Double.valueOf(3))));    // B2=3
-    repository.addCellComponent(1, 3, new Cell(new CellValue(Double.valueOf(4))));    // C1=4
-    repository.addCellComponent(2, 3, new Cell(new CellValue(Double.valueOf(5))));    // C2=5
-    repository.addCellComponent(1, 4, new Cell(new CellValue(Double.valueOf(6))));    // D1=6
-    repository.addCellComponent(2, 5, new Cell(new CellValue(Double.valueOf(7))));    // D2=7
+    repository.addCellComponent(1, 1, new Cell(new CellValue(Double.valueOf(123)))); // A1=123
+    repository.addCellComponent(2, 1, new Cell(new CellValue(Double.valueOf(1)))); // A2=1
+    repository.addCellComponent(3, 1, new Cell(new CellValue(Double.valueOf(1.5)))); // A3=1.5
+    repository.addCellComponent(1, 2, new Cell(new CellValue(Double.valueOf(2)))); // B1=2
+    repository.addCellComponent(2, 2, new Cell(new CellValue(Double.valueOf(3)))); // B2=3
+    repository.addCellComponent(1, 3, new Cell(new CellValue(Double.valueOf(4)))); // C1=4
+    repository.addCellComponent(2, 3, new Cell(new CellValue(Double.valueOf(5)))); // C2=5
+    repository.addCellComponent(1, 4, new Cell(new CellValue(Double.valueOf(6)))); // D1=6
+    repository.addCellComponent(2, 5, new Cell(new CellValue(Double.valueOf(7)))); // D2=7
   }
 
   @Test
@@ -65,6 +63,8 @@ public class CellReferenceTest {
 
     // Make sure each list element is a double
     assertTrue(values.stream().map(e -> (CellValue) e).allMatch(CellValue::isDouble));
+
+    // List order should be: A1, B1, C1, D1
     assertEquals(123, ((CellValue) values.get(0)).asDouble());
     assertEquals(2, ((CellValue) values.get(1)).asDouble());
     assertEquals(4, ((CellValue) values.get(2)).asDouble());
@@ -84,9 +84,32 @@ public class CellReferenceTest {
 
     // Make sure each list element is a double
     assertTrue(values.stream().map(e -> (CellValue) e).allMatch(CellValue::isDouble));
+
+    // List order should be: A1, A2, A3
     assertEquals(123, ((CellValue) values.get(0)).asDouble());
     assertEquals(1, ((CellValue) values.get(1)).asDouble());
     assertEquals(1.5, ((CellValue) values.get(2)).asDouble());
+  }
+
+  @Test
+  public void squareReference() {
+    CellReference ref = new CellReference("A1:B2");
+    CellValue evaluated = ref.evaluate();
+    assertFalse(evaluated.isEmpty());
+    assertFalse(evaluated.isDouble());
+    assertTrue(evaluated.isList());
+
+    List<?> values = evaluated.asList();
+    assertEquals(4, values.size());
+
+    // Make sure each list element is a double
+    assertTrue(values.stream().map(e -> (CellValue) e).allMatch(CellValue::isDouble));
+
+    // List order should be: A1, A2, B1, B2
+    assertEquals(123, ((CellValue) values.get(0)).asDouble());
+    assertEquals(1, ((CellValue) values.get(1)).asDouble());
+    assertEquals(2, ((CellValue) values.get(2)).asDouble());
+    assertEquals(3, ((CellValue) values.get(3)).asDouble());
   }
 
 }
