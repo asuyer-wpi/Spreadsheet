@@ -23,6 +23,7 @@ import spreadsheet.Model.CellRepository;
 import spreadsheet.Model.Cell.CellValue;
 import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.ArithmeticOperation;
+import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Expression.Multiplication;
@@ -270,39 +271,39 @@ public class ExpressionParser {
         return token.matches("([A-Za-z]+\\d+)(:[A-Za-z]+\\d+)?");
     }
 
- /** ------------------------------------------------
-  *      STEP 3: CONVERT POSTFIX TO EXPRESSION
-  * -----------------------------------------------*/
- /**
-  * Convert the postfix tokens to Expression
-  * Data structure
-  *     stack = Stack of Expression
-  *
-  * Suggested approach:
-  *     Iterate through each token.
-  *     If the token is:
-  *         1. Constant
-  *             Wrap it in appropriate expression type
-  *             Push it to the stack
-  *         2. Cell symbol
-  *             Fetch it from the CellRepository
-  *             Wrap it in appropriate expression type
-  *             Push it to the stack
-  *         3. Operator
-  *             Create an operator expression
-  *             If Expression is Aggregate, set argument count to the next value in the tokens queue
-  *                (see infixToPostfix function -  it counts the number of arguments for aggregate operators and adds it to the output queue)
-  *             If Expression is Arithmetic, set argument count to 2
-  *             For every argument, pop the arguments from the stack into a temporary list
-  *             Reverse the temporary list to set the order to operation correctly
-  *             Add each argument of the temporary list as operands of the operator Expression
-  *             Push the operator to the stack
-  *
-  * The final expression is the singular expression in the stack, so pop it to get it.
-  *
-  * @param outputQueue the Postfix tokens
-  * @return the Expression object
-  */
+  /** ------------------------------------------------
+   *      STEP 3: CONVERT POSTFIX TO EXPRESSION
+   * -----------------------------------------------*/
+  /**
+   * Convert the postfix tokens to Expression
+   * Data structure
+   *     stack = Stack of Expression
+   *
+   * Suggested approach:
+   *     Iterate through each token.
+   *     If the token is:
+   *         1. Constant
+   *             Wrap it in appropriate expression type
+   *             Push it to the stack
+   *         2. Cell symbol
+   *             Fetch it from the CellRepository
+   *             Wrap it in appropriate expression type
+   *             Push it to the stack
+   *         3. Operator
+   *             Create an operator expression
+   *             If Expression is Aggregate, set argument count to the next value in the tokens queue
+   *                (see infixToPostfix function -  it counts the number of arguments for aggregate operators and adds it to the output queue)
+   *             If Expression is Arithmetic, set argument count to 2
+   *             For every argument, pop the arguments from the stack into a temporary list
+   *             Reverse the temporary list to set the order to operation correctly
+   *             Add each argument of the temporary list as operands of the operator Expression
+   *             Push the operator to the stack
+   *
+   * The final expression is the singular expression in the stack, so pop it to get it.
+   *
+   * @param outputQueue the Postfix tokens
+   * @return the Expression object
+   */
   private static Expression postfixToExpression(Queue<String> outputQueue){
     Deque<Expression> stack = new ArrayDeque<>();
 
@@ -314,6 +315,8 @@ public class ExpressionParser {
         stack.push(node);
       } else if (isCellSymbol(token)){
         // Create cell reference Expression and push to stack
+        Expression cellReference = new CellReference(token);
+        stack.push(cellReference);
       }  else {
         // Create operator Expression; pop operands from stack; push operator to stack
         Expression operation;
