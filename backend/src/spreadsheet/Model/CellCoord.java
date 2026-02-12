@@ -31,6 +31,16 @@ public class CellCoord {
         return col;
     }
 
+    /**
+     * Constructs a cell coordinate from a string. For example, "B3" is in column 2 and
+     * row 3
+     */
+    public static CellCoord fromString(String s) {
+        int row = parseRow(s);
+        int col = parseCol(s);
+        return new CellCoord(row, col);
+    }
+
     /* Override equals and hashCode for proper functioning in hash-based collections */
     @Override
     public boolean equals(Object obj) {
@@ -45,4 +55,30 @@ public class CellCoord {
     public int hashCode() {
         return Objects.hash(row, col);
     }
+
+    /**
+     * Returns the columm number corresponding to {@code ref}, where A=1, B=2, ...,
+     * AA=27, ...
+     */
+    private static int parseCol(String ref) {
+        int col = 0;
+        int i = 0;
+        while (i < ref.length() && Character.isLetter(ref.charAt(i))) {
+            col = col * 26 + (Character.toUpperCase(ref.charAt(i)) - 'A' + 1);
+            i++;
+        }
+        return col;
+    }
+
+    /**
+     * Returns the row number corresponding to {@code ref}.
+     */
+    private static int parseRow(String ref) {
+        int i = 0;
+        while (i < ref.length() && Character.isLetter(ref.charAt(i))) {
+            i++;
+        }
+        return Integer.parseInt(ref.substring(i));
+    }
+
 }
