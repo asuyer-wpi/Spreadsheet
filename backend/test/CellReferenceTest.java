@@ -112,4 +112,22 @@ public class CellReferenceTest {
     assertEquals(3, ((CellValue) values.get(3)).asDouble());
   }
 
+  @Test
+  public void squareReferenceWithEmptyCells() {
+    CellReference ref = new CellReference("A1:A10");
+    CellValue evaluated = ref.evaluate();
+    assertFalse(evaluated.isEmpty());
+    assertFalse(evaluated.isDouble());
+    assertTrue(evaluated.isList());
+
+    // Should count all cells, including empty ones
+    List<?> values = evaluated.asList();
+    assertEquals(10, values.size());
+
+    // First 3 elements should be Doubles, and all others should be empty
+    List<CellValue> cellValues = values.stream().map(e -> (CellValue) e).toList();
+    assertTrue(cellValues.stream().limit(3).allMatch(CellValue::isDouble));
+    assertTrue(cellValues.stream().skip(3).allMatch(CellValue::isEmpty));
+  }
+
 }
