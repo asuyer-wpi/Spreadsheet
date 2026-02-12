@@ -119,7 +119,7 @@ public class CountTest {
 
   @Test
   public void sumOverCellGroupWithEmptyCell() {
-    // SUM(5, A1:A10); should not count empty cells in range A4:A10
+    // COUNT(5, A1:A10); should not count empty cells in range A4:A10
     Terminal n1 = new Terminal(new CellValue(5));
     CellReference cg1 = new CellReference("A1:A10");
     Count s = new Count(n1, cg1);
