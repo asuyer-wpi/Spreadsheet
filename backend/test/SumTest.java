@@ -33,7 +33,7 @@ public class SumTest {
     repository.addCellComponent(1, 3, new Cell(new CellValue(Double.valueOf(4)))); // C1=4
     repository.addCellComponent(2, 3, new Cell(new CellValue(Double.valueOf(5)))); // C2=5
     repository.addCellComponent(1, 4, new Cell(new CellValue(Double.valueOf(6)))); // D1=6
-    repository.addCellComponent(2, 5, new Cell(new CellValue(Double.valueOf(7)))); // D2=7
+    repository.addCellComponent(2, 4, new Cell(new CellValue(Double.valueOf(7)))); // D2=7
   }
 
   @Test
@@ -66,7 +66,6 @@ public class SumTest {
     Terminal n3 = new Terminal(new CellValue(-5));
     Multiplication a = new Multiplication(n1, n2);
     Sum s = new Sum(a, n3);
-    ;
     CellValue evaluated = s.evaluate();
     assertTrue(evaluated.isDouble());
     assertEquals(45, evaluated.asDouble());
