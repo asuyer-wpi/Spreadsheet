@@ -130,4 +130,23 @@ public class CellReferenceTest {
     assertTrue(cellValues.stream().skip(3).allMatch(CellValue::isEmpty));
   }
 
+  @Test
+  public void toStringTest1() {
+    CellReference ref = new CellReference("D7");
+    assertEquals("D7", ref.toString());
+  }
+
+  @Test
+  public void toStringTest2() {
+    CellReference ref = new CellReference("D7:E9");
+    assertEquals("D7:E9", ref.toString());
+  }
+
+  @Test
+  public void invalidCellReferences() {
+    assertThrows(IllegalArgumentException.class, () -> new CellReference("E7:A9"));
+    assertThrows(IllegalArgumentException.class, () -> new CellReference("E7:E6"));
+    assertDoesNotThrow(() -> new CellReference("E7:E7"));
+  }
+
 }

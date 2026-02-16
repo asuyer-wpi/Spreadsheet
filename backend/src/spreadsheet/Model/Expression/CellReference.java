@@ -15,12 +15,15 @@ import spreadsheet.Model.Cell.CellValue;
 public class CellReference implements Expression {
 
   private List<CellCoord> referenced;
+  private String range;
 
   public CellReference(String range) {
+    this.range = range;
+
     // Make sure the cell range is valid
     String[] parts = range.split(":");
     if (parts.length == 0 || parts.length > 2) {
-      throw new IllegalArgumentException("Invalid cell range");
+      throw new IllegalArgumentException("Invalid cell range: must contain 2 parts");
     }
 
     // Get the top left and bottom right coordinates of the cell range
@@ -31,6 +34,11 @@ public class CellReference implements Expression {
     int startRow = topLeft.getRow();
     int endCol = bottomRight.getCol();
     int endRow = bottomRight.getRow();
+
+    if (endCol < startCol || endRow < startRow) {
+      throw new IllegalArgumentException(
+          "Invalid cell range: left component must be above and to the left of the right component");
+    }
 
     // Store the coordinates of all the referenced cells
     referenced = new ArrayList<>();
@@ -72,4 +80,8 @@ public class CellReference implements Expression {
     throw new UnsupportedOperationException("CellReference nodes do not have operands");
   }
 
+  @Override
+  public String toString() {
+    return range;
+  }
 }
