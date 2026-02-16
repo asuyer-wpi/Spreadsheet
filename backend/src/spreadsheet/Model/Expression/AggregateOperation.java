@@ -46,4 +46,14 @@ public abstract class AggregateOperation extends Operation {
    */
   protected abstract CellValue applyOperation(List<CellValue> operandValues);
 
+  /**
+   * Returns a string representation of this operation using {@code symbol} as the
+   * identifier for this operation.
+   */
+  protected String toStringWithSymbol(String symbol) {
+    List<Expression> operands = getOperands();
+    List<String> operandStrings = operands.stream().map(op -> op.toString()).toList();
+    String operandList = String.join(", ", operandStrings);
+    return symbol + "(" + operandList + ")";
+  }
 }

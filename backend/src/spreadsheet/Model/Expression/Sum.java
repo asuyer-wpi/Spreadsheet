@@ -26,4 +26,8 @@ public class Sum extends AggregateOperation {
     return new CellValue(sum);
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("SUM");
+  }
 }

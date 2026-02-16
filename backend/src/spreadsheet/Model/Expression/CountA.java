@@ -22,4 +22,8 @@ public class CountA extends AggregateOperation {
     return new CellValue(count);
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("COUNTA");
+  }
 }

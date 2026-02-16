@@ -104,5 +104,55 @@ public class ExpressionToStringTest {
     );
     assertEquals("(1.3 / 2.7) + (5 * 6)", node.toString());
   }
+
+  @Test
+  public void sumWithDoubles() {
+    Expression node = new Sum(
+      new Terminal(new CellValue(1.3)),
+      new Terminal(new CellValue(2.7))
+    );
+    assertEquals("SUM(1.3, 2.7)", node.toString());
+  }
+
+  @Test
+  public void countWithDoubles() {
+    Expression node = new Count(
+      new Terminal(new CellValue(1.3)),
+      new Terminal(new CellValue(2.7)),
+      new Terminal(new CellValue(3.1))
+    );
+    assertEquals("COUNT(1.3, 2.7, 3.1)", node.toString());
+  }
+
+  @Test
+  public void countAWithDoubles() {
+    Expression node = new CountA(
+      new Terminal(new CellValue(1.3)),
+      new Terminal(new CellValue(2.7)),
+      new Terminal(new CellValue(3.1))
+    );
+    assertEquals("COUNTA(1.3, 2.7, 3.1)", node.toString());
+  }
+
+  @Test
+  public void aveWithDoubles() {
+    Expression node = new Ave(
+      new Terminal(new CellValue(1.3)),
+      new Terminal(new CellValue(2.7))
+    );
+    assertEquals("AVE(1.3, 2.7)", node.toString());
+  }
+
+  @Test
+  public void aggregateInsideArithmetic() {
+    Expression node = new Division(
+      new Terminal(new CellValue(1.3)),
+      new Sum(
+        new Terminal(new CellValue(2.7)),
+        new Terminal(new CellValue(3.1))
+      )
+    );
+    assertEquals("1.3 / SUM(2.7, 3.1)", node.toString());
+  }
   
 }

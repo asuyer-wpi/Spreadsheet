@@ -32,4 +32,8 @@ public class Ave extends AggregateOperation {
     return new CellValue(avg.getAsDouble());
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("AVE");
+  }
 }
