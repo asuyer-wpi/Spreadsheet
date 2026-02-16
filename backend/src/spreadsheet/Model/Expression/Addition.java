@@ -16,4 +16,8 @@ public class Addition extends ArithmeticOperation {
     return left + right;
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("+");
+  }
 }

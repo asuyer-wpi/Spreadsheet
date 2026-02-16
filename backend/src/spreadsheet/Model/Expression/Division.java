@@ -16,5 +16,8 @@ public class Division extends ArithmeticOperation {
     return left / right;
   }
 
-
+  @Override
+  public String toString() {
+    return toStringWithSymbol("/");
+  }
 }

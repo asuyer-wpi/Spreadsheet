@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import spreadsheet.Model.Cell.*;
 import spreadsheet.Model.CellCoord;
 import spreadsheet.Model.CellRepository;
+import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Operation;
+import spreadsheet.Model.Expression.Terminal;
 import spreadsheet.Model.Parser.ExpressionParser;
 
 import java.util.*;
@@ -168,22 +171,22 @@ public class SpreadsheetController {
         // {value="80.5", expression= "=SUM(A1:D2,A3,B3:D3)/COUNTA(A1:D3)"}
     }
 
-    /* ---------------------------------------
-     * Convert Expression to String representation
-     * Should handle constants, cell references, and operators
-     * This method is not complete. You will revise and update this method in milestone 1, 2, and 3 , as needed.
-     * --------------------------------------- */
-    private String expressionToString(Expression expr) {
-        if (expr == null) return null;
+  /* ---------------------------------------
+   * Convert Expression to String representation
+   * Should handle constants, cell references, and operators
+   * This method is not complete. You will revise and update this method in milestone 1, 2, and 3 , as needed.
+   * --------------------------------------- */
+  private String expressionToString(Expression expr) {
+    if (expr == null) return null;
 
-        // TODO: Implement proper conversion based on Expression type
-        // EXAMPLE OUTPUTS:
-        // For constant value 10: "10"
-        // For cell reference A1: "A1"
-        // For addition of A1 and B1: "A1 + B1"
-        // For SUM(A1:D2,A3,B3:D3)/COUNT(A1:D3)-AVE(A1:D2,A3,B3:D3)  : "SUM(A1:D2,A3,B3:D3)/COUNT(A1:D3)-AVE(A1:D2,A3,B3:D3)"
-        return expr.toString();
-    }
+    // TODO: Implement proper conversion based on Expression type
+    // EXAMPLE OUTPUTS:
+    // For constant value 10: "10"
+    // For cell reference A1: "A1"
+    // For addition of A1 and B1: "A1 + B1"
+    // For SUM(A1:D2,A3,B3:D3)/COUNT(A1:D3)-AVE(A1:D2,A3,B3:D3)  : "SUM(A1:D2,A3,B3:D3)/COUNT(A1:D3)-AVE(A1:D2,A3,B3:D3)"
+    return expr.toString();
+  }
 
     /* ---------------------------------------
        Returns the CellComponent at given coordinates;

@@ -16,4 +16,8 @@ public class Subtraction extends ArithmeticOperation {
     return left - right;
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("-");
+  }
 }

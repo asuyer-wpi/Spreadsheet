@@ -16,5 +16,8 @@ public class Multiplication extends ArithmeticOperation {
     return left * right;
   }
 
-
+  @Override
+  public String toString() {
+    return toStringWithSymbol("*");
+  }
 }
