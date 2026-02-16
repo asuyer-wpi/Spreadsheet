@@ -35,4 +35,8 @@ public class Terminal implements Expression {
     throw new UnsupportedOperationException("Terminal nodes do not have operands");
   }
 
+  @Override
+  public String toString() {
+    return value.toString();
+  }
 }
