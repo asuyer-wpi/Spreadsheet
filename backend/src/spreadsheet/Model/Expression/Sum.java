@@ -18,7 +18,8 @@ public class Sum extends AggregateOperation {
 
   @Override
   protected CellValue applyOperation(List<CellValue> operandValues) {
-    // Compute sum of non-null cells
+    // Compute sum of non-null cells.
+    // Empty cells are converted to 0.
     Double sum = operandValues.stream()
         .mapToDouble(CellValue::asDouble)
         .filter(Objects::nonNull)

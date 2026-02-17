@@ -23,15 +23,15 @@ public class CellReferenceTest {
     // Put numbers into different cells
     CellRepository.resetInstance();
     repository = CellRepository.getInstance();
-    repository.addCellComponent(1, 1, new Cell(new CellValue(Double.valueOf(123)))); // A1=123
-    repository.addCellComponent(2, 1, new Cell(new CellValue(Double.valueOf(1)))); // A2=1
-    repository.addCellComponent(3, 1, new Cell(new CellValue(Double.valueOf(1.5)))); // A3=1.5
-    repository.addCellComponent(1, 2, new Cell(new CellValue(Double.valueOf(2)))); // B1=2
-    repository.addCellComponent(2, 2, new Cell(new CellValue(Double.valueOf(3)))); // B2=3
-    repository.addCellComponent(1, 3, new Cell(new CellValue(Double.valueOf(4)))); // C1=4
-    repository.addCellComponent(2, 3, new Cell(new CellValue(Double.valueOf(5)))); // C2=5
-    repository.addCellComponent(1, 4, new Cell(new CellValue(Double.valueOf(6)))); // D1=6
-    repository.addCellComponent(2, 5, new Cell(new CellValue(Double.valueOf(7)))); // D2=7
+    repository.addCellComponent(0, 0, new Cell(new CellValue(Double.valueOf(123)))); // A1=123
+    repository.addCellComponent(1, 0, new Cell(new CellValue(Double.valueOf(1)))); // A2=1
+    repository.addCellComponent(2, 0, new Cell(new CellValue(Double.valueOf(1.5)))); // A3=1.5
+    repository.addCellComponent(0, 1, new Cell(new CellValue(Double.valueOf(2)))); // B1=2
+    repository.addCellComponent(1, 1, new Cell(new CellValue(Double.valueOf(3)))); // B2=3
+    repository.addCellComponent(0, 2, new Cell(new CellValue(Double.valueOf(4)))); // C1=4
+    repository.addCellComponent(1, 2, new Cell(new CellValue(Double.valueOf(5)))); // C2=5
+    repository.addCellComponent(0, 3, new Cell(new CellValue(Double.valueOf(6)))); // D1=6
+    repository.addCellComponent(1, 3, new Cell(new CellValue(Double.valueOf(7)))); // D2=7
   }
 
   @Test

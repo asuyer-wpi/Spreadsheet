@@ -57,14 +57,14 @@ public class CellCoord {
     }
 
     /**
-     * Returns the columm number corresponding to {@code ref}, where A=1, B=2, ...,
-     * AA=27, ...
+     * Returns the columm number corresponding to {@code ref}, where A=0, B=1, ...,
+     * AA=26, ...
      */
     private static int parseCol(String ref) {
         int col = 0;
         int i = 0;
         while (i < ref.length() && Character.isLetter(ref.charAt(i))) {
-            col = col * 26 + (Character.toUpperCase(ref.charAt(i)) - 'A' + 1);
+            col = col * 26 + (Character.toUpperCase(ref.charAt(i)) - 'A');
             i++;
         }
         return col;
@@ -78,7 +78,7 @@ public class CellCoord {
         while (i < ref.length() && Character.isLetter(ref.charAt(i))) {
             i++;
         }
-        return Integer.parseInt(ref.substring(i));
+        return Integer.parseInt(ref.substring(i)) - 1;
     }
 
 }
