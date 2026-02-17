@@ -76,4 +76,19 @@ public class ParseExpressionWithCellReferenceTest {
     assertThrows(RuntimeException.class, () -> expression.evaluate());
   }
 
+  @Test
+  public void sumWithSingleCellReference() {
+    String raw = "=SUM(A1)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue evaluated = expression.evaluate();
+    assertEquals(123, evaluated.asDouble());
+  }
+
+  @Test
+  public void sumWithCellRange() {
+    String raw = "=SUM(A1:A3)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue evaluated = expression.evaluate();
+    assertEquals(125.5, evaluated.asDouble());
+  }
 }

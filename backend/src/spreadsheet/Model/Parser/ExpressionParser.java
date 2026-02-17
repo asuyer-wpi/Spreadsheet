@@ -19,16 +19,8 @@ import java.util.Queue;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import spreadsheet.Model.CellRepository;
 import spreadsheet.Model.Cell.CellValue;
-import spreadsheet.Model.Expression.Addition;
-import spreadsheet.Model.Expression.ArithmeticOperation;
-import spreadsheet.Model.Expression.CellReference;
-import spreadsheet.Model.Expression.Division;
-import spreadsheet.Model.Expression.Expression;
-import spreadsheet.Model.Expression.Multiplication;
-import spreadsheet.Model.Expression.Subtraction;
-import spreadsheet.Model.Expression.Terminal;
+import spreadsheet.Model.Expression.*;
 
 /**
  * ExpressionParser is responsible for converting a string literal to a computable "Expression"
@@ -320,7 +312,6 @@ public class ExpressionParser {
       }  else {
         // Create operator Expression; pop operands from stack; push operator to stack
         Expression operation;
-        // List<Expression> operands = new ArrayList<>();
 
         if (isArithmeticSymbol(token)) {
           // Pop 2 operands from the stack, create operation, then push the operation to
@@ -330,6 +321,25 @@ public class ExpressionParser {
           operation = createArithmeticOperation(token, left, right);
           stack.push(operation);
         }
+
+        if (isAggregateSymbol(token)) {
+          // Pop next token which contains the argument count
+          String argCountStr = outputQueue.poll();
+          int argCount = Integer.parseInt(argCountStr);
+
+          // For every argument, pop from the stack 
+          List<Expression> operands = new ArrayList<>(argCount);
+          for (int i = 0; i < argCount; i++) {
+            operands.add(stack.pop());
+          }
+
+          // Reverse operands to ensure correct order of operations
+          Collections.reverse(operands);
+
+          operation = createAggregateOperation(token, operands);
+          stack.push(operation);
+        }
+
       }
     }
 
@@ -434,6 +444,21 @@ public class ExpressionParser {
     return new Terminal(new CellValue(value));
   }
 
+  private static AggregateOperation createAggregateOperation(String symbol, List<Expression> operands) {
+    Expression[] operandArray = operands.toArray(new Expression[0]);
+
+    if (symbol.equals("SUM")) {
+      return new Sum(operandArray);
+    } else if (symbol.equals("COUNT")) {
+      return new Count(operandArray);
+    } else if (symbol.equals("COUNTA")) {
+      return new CountA(operandArray);
+    } else if (symbol.equals("AVE")) {
+      return new Ave(operandArray);
+    } else {
+      return null;
+    }
+  }
 }
 
-    
+
