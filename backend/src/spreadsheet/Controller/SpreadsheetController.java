@@ -178,13 +178,6 @@ public class SpreadsheetController {
    * --------------------------------------- */
   private String expressionToString(Expression expr) {
     if (expr == null) return null;
-
-    // TODO: Implement proper conversion based on Expression type
-    // EXAMPLE OUTPUTS:
-    // For constant value 10: "10"
-    // For cell reference A1: "A1"
-    // For addition of A1 and B1: "A1 + B1"
-    // For SUM(A1:D2,A3,B3:D3)/COUNT(A1:D3)-AVE(A1:D2,A3,B3:D3)  : "SUM(A1:D2,A3,B3:D3)/COUNT(A1:D3)-AVE(A1:D2,A3,B3:D3)"
     return expr.toString();
   }
 
