@@ -1,0 +1,135 @@
+/*
+ * Copyright (C) 2026
+ * Created by asuyer-wpi, asuyer@wpi.edu
+ */
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import spreadsheet.Model.Parser.CommaToken;
+import spreadsheet.Model.Parser.LeftParenthesisToken;
+import spreadsheet.Model.Parser.Lexer;
+import spreadsheet.Model.Parser.RightParenthesisToken;
+import spreadsheet.Model.Parser.Token;
+
+public class LexerTest {
+
+  Lexer lexer;
+
+  @BeforeEach
+  public void setup() {
+    lexer = new Lexer();
+  }
+
+  @Test
+  public void unknown1CharToken() {
+    // Unknown token should return null
+    StringBuilder raw = new StringBuilder("$");
+    Token token = lexer.tokenizeNext(raw);
+    assertNull(token);
+    assertEquals(1, raw.length());
+  }
+
+  @Test
+  public void empty() {
+    StringBuilder raw = new StringBuilder("");
+    Token token = lexer.tokenizeNext(raw);
+    assertNull(token);
+    assertEquals(0, raw.length());
+  }
+
+  @Test
+  public void justWhitespace() {
+    StringBuilder raw = new StringBuilder("  \t");
+    Token token = lexer.tokenizeNext(raw);
+    assertNull(token);
+    assertEquals(0, raw.length());
+  }
+
+  @Test
+  public void leftParenthesis() {
+    StringBuilder raw = new StringBuilder("(");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof LeftParenthesisToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void rightParenthesis() {
+    StringBuilder raw = new StringBuilder(")");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof RightParenthesisToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void comma() {
+    StringBuilder raw = new StringBuilder(",");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CommaToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void commaWithLeadingWhitespace() {
+    StringBuilder raw = new StringBuilder("    ,");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CommaToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void multipleOneCharacterTokens() {
+    StringBuilder raw = new StringBuilder(",,)(");
+
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CommaToken);
+    assertEquals(3, raw.length());
+
+    token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CommaToken);
+    assertEquals(2, raw.length());
+
+    token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof RightParenthesisToken);
+    assertEquals(1, raw.length());
+
+    token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof LeftParenthesisToken);
+    assertEquals(0, raw.length());
+
+    // No more tokens: return null 
+    token = lexer.tokenizeNext(raw);
+    assertNull(token);
+    assertEquals(0, raw.length());
+  }
+
+  @Test
+  public void multipleOneCharacterTokensWithWhitespacee() {
+    StringBuilder raw = new StringBuilder("   ,  ,) (  ");
+
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CommaToken);
+    assertEquals(8, raw.length());
+
+    token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CommaToken);
+    assertEquals(5, raw.length());
+
+    token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof RightParenthesisToken);
+    assertEquals(4, raw.length());
+
+    token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof LeftParenthesisToken);
+    assertEquals(2, raw.length());
+
+    // No more tokens: return null 
+    token = lexer.tokenizeNext(raw);
+    assertNull(token);
+    assertEquals(0, raw.length());
+  }
+
+}
