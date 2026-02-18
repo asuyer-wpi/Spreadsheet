@@ -7,8 +7,10 @@ package spreadsheet.Model.Parser;
 
 public class Lexer {
 
-  public Lexer() {
+  private TokenRegistry tokenRegistry;
 
+  public Lexer(TokenRegistry tokenRegistry) {
+    this.tokenRegistry = tokenRegistry;
   }
 
   /**
@@ -17,7 +19,6 @@ public class Lexer {
    * the corresponding {@code Token} is returned. If the start of {@code input}
    * doesn't match any known tokens, or it is empty, then {@code input} is not
    * modified and {@code null} is returned.
-   *
    */
   public Token tokenizeNext(StringBuilder input) {
     // Remove leading whitespace
@@ -30,27 +31,17 @@ public class Lexer {
       return null;
     }
 
-    char front = input.charAt(0);
-    Token token;
+    // Get the first character of the input
+    char lexeme = input.charAt(0);
 
-    switch (front) {
-      case '(':
-        token = new LeftParenthesisToken();
-        break;
-      case ')':
-        token = new RightParenthesisToken();
-        break;
-      case ',':
-        token = new CommaToken();
-        break;
-      default:
-        token = null;
-        break;
+    // Check if the lexeme doesn't match any token
+    if (!tokenRegistry.matches(String.valueOf(lexeme))) {
+      return null;
     }
 
-    if (token != null) {
-      input.deleteCharAt(0);
-    }
+    // Match the token and return it
+    Token token = tokenRegistry.match(String.valueOf(lexeme));
+    input.deleteCharAt(0);
 
     return token;
   }

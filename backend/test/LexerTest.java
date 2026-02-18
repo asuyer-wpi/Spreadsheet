@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.Parser.CommaToken;
+import spreadsheet.Model.Parser.DefaultTokenRegistry;
 import spreadsheet.Model.Parser.LeftParenthesisToken;
 import spreadsheet.Model.Parser.Lexer;
 import spreadsheet.Model.Parser.RightParenthesisToken;
@@ -16,11 +17,11 @@ import spreadsheet.Model.Parser.Token;
 
 public class LexerTest {
 
-  Lexer lexer;
+  private Lexer lexer;
 
   @BeforeEach
   public void setup() {
-    lexer = new Lexer();
+    lexer = new Lexer(new DefaultTokenRegistry());
   }
 
   @Test
