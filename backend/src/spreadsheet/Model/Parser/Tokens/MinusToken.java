@@ -5,8 +5,8 @@
 
 package spreadsheet.Model.Parser.Tokens;
 
-import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Parser.Token;
 
 public class MinusToken extends Token {
@@ -20,7 +20,7 @@ public class MinusToken extends Token {
     if (operands.length != 2) {
       throw new IllegalArgumentException("Minus operator must have exactly 2 operands");
     }
-    return new Addition(operands[0], operands[1]);
+    return new Subtraction(operands[0], operands[1]);
   }
 
 }

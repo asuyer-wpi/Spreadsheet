@@ -5,8 +5,8 @@
 
 package spreadsheet.Model.Parser.Tokens;
 
-import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Multiplication;
 import spreadsheet.Model.Parser.Token;
 
 public class StarToken extends Token {
@@ -20,7 +20,7 @@ public class StarToken extends Token {
     if (operands.length != 2) {
       throw new IllegalArgumentException("Star operator must have exactly 2 operands");
     }
-    return new Addition(operands[0], operands[1]);
+    return new Multiplication(operands[0], operands[1]);
   }
 
 }
