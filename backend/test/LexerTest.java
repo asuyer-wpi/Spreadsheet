@@ -82,6 +82,30 @@ public class LexerTest {
     assertTrue(raw.isEmpty());
   }
 
+  @Test
+  public void minus() {
+    StringBuilder raw = new StringBuilder("-");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof MinusToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void star() {
+    StringBuilder raw = new StringBuilder("*");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof StarToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void slash() {
+    StringBuilder raw = new StringBuilder("/");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof SlashToken);
+    assertTrue(raw.isEmpty());
+  }
+
   // END: Tests for each of the different tokens
 
   @Test

@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
 
 import spreadsheet.Model.Parser.Tokens.*;
 
-
 public class DefaultTokenRegistry implements TokenRegistry {
 
   private record PatternTokenPair(Pattern pattern, Supplier<Token> token) {
@@ -33,6 +32,9 @@ public class DefaultTokenRegistry implements TokenRegistry {
     patternRegistry.add(new PatternTokenPair(Pattern.compile("\\)"), () -> new RightParenthesisToken()));
     patternRegistry.add(new PatternTokenPair(Pattern.compile(","), () -> new CommaToken()));
     patternRegistry.add(new PatternTokenPair(Pattern.compile("\\+"), () -> new PlusToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("-"), () -> new MinusToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\*"), () -> new StarToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("/"), () -> new SlashToken()));
 
     // Sort the patterns from longest pattern to shortest
     patternRegistry = patternRegistry.stream()

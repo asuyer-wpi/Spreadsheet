@@ -1,0 +1,26 @@
+/*
+ * Copyright (C) 2026
+ * Created by asuyer-wpi, asuyer@wpi.edu
+ */
+
+package spreadsheet.Model.Parser.Tokens;
+
+import spreadsheet.Model.Expression.Addition;
+import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Parser.Token;
+
+public class PlusToken extends Token {
+
+  public PlusToken() {
+    super(TokenCategory.Operator, Associativity.Left, 1);
+  }
+
+  @Override
+  public Expression asExpression(Expression... operands) {
+    if (operands.length != 2) {
+      throw new IllegalArgumentException("Plus operator must have exactly 2 operands");
+    }
+    return new Addition(operands[0], operands[1]);
+  }
+
+}
