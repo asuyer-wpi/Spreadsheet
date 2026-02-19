@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
+import spreadsheet.Model.Parser.Tokens.*;
+
+
 public class DefaultTokenRegistry implements TokenRegistry {
 
   private record PatternTokenPair(Pattern pattern, Supplier<Token> token) {

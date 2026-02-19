@@ -3,18 +3,19 @@
  * Created by asuyer-wpi, asuyer@wpi.edu
  */
 
-package spreadsheet.Model.Parser;
+package spreadsheet.Model.Parser.Tokens;
 
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Parser.Token;
 
-public class LeftParenthesisToken implements Token {
+public class CommaToken implements Token {
 
-  public LeftParenthesisToken() {
+  public CommaToken() {
   }
 
   @Override
   public TokenCategory getCategory() {
-    return TokenCategory.OpenParenthesis;
+    return TokenCategory.Separator;
   }
 
   @Override
@@ -24,7 +25,7 @@ public class LeftParenthesisToken implements Token {
 
   @Override
   public Expression asExpression(Expression... operands) {
-    throw new UnsupportedOperationException("LeftParenthesisToken is not convertible to an Expression node");
+    throw new UnsupportedOperationException("CommaToken is not convertible to an Expression node");
   }
 
 }
