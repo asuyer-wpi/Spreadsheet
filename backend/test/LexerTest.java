@@ -106,6 +106,38 @@ public class LexerTest {
     assertTrue(raw.isEmpty());
   }
 
+  @Test
+  public void sum() {
+    StringBuilder raw = new StringBuilder("SUM");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof SumToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void count() {
+    StringBuilder raw = new StringBuilder("COUNT");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CountToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void counta() {
+    StringBuilder raw = new StringBuilder("COUNTA");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof CountAToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  @Test
+  public void ave() {
+    StringBuilder raw = new StringBuilder("AVE");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof AveToken);
+    assertTrue(raw.isEmpty());
+  }
+
   // END: Tests for each of the different tokens
 
   @Test

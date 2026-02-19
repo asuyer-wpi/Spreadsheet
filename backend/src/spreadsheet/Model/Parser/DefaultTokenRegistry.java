@@ -35,6 +35,10 @@ public class DefaultTokenRegistry implements TokenRegistry {
     patternRegistry.add(new PatternTokenPair(Pattern.compile("-"), () -> new MinusToken()));
     patternRegistry.add(new PatternTokenPair(Pattern.compile("\\*"), () -> new StarToken()));
     patternRegistry.add(new PatternTokenPair(Pattern.compile("/"), () -> new SlashToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("SUM"), () -> new SumToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("COUNT"), () -> new CountToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("COUNTA"), () -> new CountAToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("AVE"), () -> new AveToken()));
 
     // Sort the patterns from longest pattern to shortest
     patternRegistry = patternRegistry.stream()

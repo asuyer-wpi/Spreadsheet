@@ -31,19 +31,21 @@ public class Lexer {
       return null;
     }
 
-    // Get the first character of the input
-    char lexeme = input.charAt(0);
+    // Try to match the longest substring from the start of the input
+    for (int i = input.length(); i >= 1; i--) {
+      String lexeme = input.substring(0, i);
 
-    // Check if the lexeme doesn't match any token
-    if (!tokenRegistry.matches(String.valueOf(lexeme))) {
-      return null;
+      // If this substring matches a token, match it then delete the substring from
+      // the input
+      if (tokenRegistry.matches(lexeme)) {
+        Token token = tokenRegistry.match(lexeme);
+        input.delete(0, i);
+        return token;
+      }
     }
 
-    // Match the token and return it
-    Token token = tokenRegistry.match(String.valueOf(lexeme));
-    input.deleteCharAt(0);
-
-    return token;
+    // If the input did not match any of the tokens, return null
+    return null;
   }
 
 }
