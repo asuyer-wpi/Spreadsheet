@@ -10,7 +10,7 @@ import spreadsheet.Model.Expression.Expression;
 /**
  * Represents a single element of a mathematical expression.
  */
-public interface Token {
+public abstract class Token {
 
   public enum TokenCategory {
     /** Number-like, representing a terminal element in an expression */
@@ -42,24 +42,47 @@ public interface Token {
     Right,
   }
 
+  private TokenCategory category;
+  private Associativity associativity;
+  private int precedence;
+
+  /**
+   * Sets this token category, associativity, and precedence, useful for Operator
+   * tokens.
+   */
+  protected Token(TokenCategory category, Associativity associativity, int precedence) {
+    this.category = category;
+    this.associativity = associativity;
+    this.precedence = precedence;
+  }
+
+  /**
+   * Sets this token category amnd assumes No precedence and max precedence value,
+   * useful for non-Operator tokens.
+   */
+  protected Token(TokenCategory category) {
+    if (category == TokenCategory.Operator) {
+      throw new IllegalArgumentException("Operator token must specify an associativity and precedence");
+    }
+
+    this.category = category;
+    this.associativity = Associativity.None;
+    this.precedence = Integer.MAX_VALUE;
+  }
+
   /**
    * Returns the type of token this is. If this is an {@code Operator} token, then
    * the {@code getAssociativity} must be also overriden.
    */
-  TokenCategory getCategory();
+  public TokenCategory getCategory() {
+    return category;
+  }
 
   /**
-   * If this is an {@code Operator} token, this method returns the
-   * {@code Associativity} of the operator.
-   * For non operator tokens, this method returns {@code Associativity.None}.
+   * Returns the {@code Associativity} of this token
    */
-  default Associativity getAssociativity() {
-    if (getCategory() == TokenCategory.Operator) {
-      throw new IllegalStateException(
-          "An Operator token must override `getAssociativity()` to return `Left` or `Right` associativity");
-    }
-
-    return Associativity.None;
+  public Associativity getAssociativity() {
+    return associativity;
   }
 
   /**
@@ -67,13 +90,15 @@ public interface Token {
    * of this token when being evaluated. A higher precedence means that this token
    * should be evaluated earlier that tokens with lower precedence values.
    */
-  int getPrecedence();
+  public int getPrecedence() {
+    return precedence;
+  }
 
   /**
    * Converts this token into its associated {@code Expression} node.
    * 
    * @param operands The operands being applied to this {@code Operation}, if any
    */
-  Expression asExpression(Expression... operands);
+  public abstract Expression asExpression(Expression... operands);
 
 }

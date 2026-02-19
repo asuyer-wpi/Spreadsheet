@@ -32,6 +32,7 @@ public class DefaultTokenRegistry implements TokenRegistry {
     patternRegistry.add(new PatternTokenPair(Pattern.compile("\\("), () -> new LeftParenthesisToken()));
     patternRegistry.add(new PatternTokenPair(Pattern.compile("\\)"), () -> new RightParenthesisToken()));
     patternRegistry.add(new PatternTokenPair(Pattern.compile(","), () -> new CommaToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\+"), () -> new PlusToken()));
 
     // Sort the patterns from longest pattern to shortest
     patternRegistry = patternRegistry.stream()

@@ -8,19 +8,10 @@ package spreadsheet.Model.Parser.Tokens;
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Parser.Token;
 
-public class CommaToken implements Token {
+public class CommaToken extends Token {
 
   public CommaToken() {
-  }
-
-  @Override
-  public TokenCategory getCategory() {
-    return TokenCategory.Separator;
-  }
-
-  @Override
-  public int getPrecedence() {
-    return Integer.MAX_VALUE;
+    super(TokenCategory.Separator);
   }
 
   @Override

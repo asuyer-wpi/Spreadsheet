@@ -48,6 +48,8 @@ public class LexerTest {
     assertEquals(0, raw.length());
   }
 
+  // BEGIN: Tests for each of the different tokens
+
   @Test
   public void leftParenthesis() {
     StringBuilder raw = new StringBuilder("(");
@@ -71,6 +73,16 @@ public class LexerTest {
     assertTrue(token instanceof CommaToken);
     assertTrue(raw.isEmpty());
   }
+
+  @Test
+  public void plus() {
+    StringBuilder raw = new StringBuilder("+");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof PlusToken);
+    assertTrue(raw.isEmpty());
+  }
+
+  // END: Tests for each of the different tokens
 
   @Test
   public void commaWithLeadingWhitespace() {

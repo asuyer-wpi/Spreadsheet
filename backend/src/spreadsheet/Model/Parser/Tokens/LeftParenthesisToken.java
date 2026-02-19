@@ -8,19 +8,10 @@ package spreadsheet.Model.Parser.Tokens;
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Parser.Token;
 
-public class LeftParenthesisToken implements Token {
+public class LeftParenthesisToken extends Token {
 
   public LeftParenthesisToken() {
-  }
-
-  @Override
-  public TokenCategory getCategory() {
-    return TokenCategory.OpenParenthesis;
-  }
-
-  @Override
-  public int getPrecedence() {
-    return Integer.MAX_VALUE;
+    super(TokenCategory.OpenParenthesis);
   }
 
   @Override
