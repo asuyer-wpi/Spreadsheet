@@ -101,7 +101,7 @@ public class LexerTest {
     assertTrue(token instanceof LeftParenthesisToken);
     assertEquals(0, raw.length());
 
-    // No more tokens: return null 
+    // No more tokens: return null
     token = lexer.tokenizeNext(raw);
     assertNull(token);
     assertEquals(0, raw.length());
@@ -127,7 +127,7 @@ public class LexerTest {
     assertTrue(token instanceof LeftParenthesisToken);
     assertEquals(2, raw.length());
 
-    // No more tokens: return null 
+    // No more tokens: return null
     token = lexer.tokenizeNext(raw);
     assertNull(token);
     assertEquals(0, raw.length());

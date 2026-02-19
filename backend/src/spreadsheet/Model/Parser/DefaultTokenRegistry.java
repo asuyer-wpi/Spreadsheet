@@ -5,33 +5,56 @@
 
 package spreadsheet.Model.Parser;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.regex.Pattern;
 
 public class DefaultTokenRegistry implements TokenRegistry {
 
-  private Map<String, Token> registry;
+  private record PatternTokenPair(Pattern pattern, Token token) {
+    /**
+     * Returns the length of this patterns string representation
+     */
+    public int patternLength() {
+      return pattern.toString().length();
+    }
+  }
+
+  private List<PatternTokenPair> patternRegistry;
 
   public DefaultTokenRegistry() {
-    registry = new HashMap<>();
-    registry.put("(", new LeftParenthesisToken());
-    registry.put(")", new RightParenthesisToken());
-    registry.put(",", new CommaToken());
+    patternRegistry = new ArrayList<>();
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\("), new LeftParenthesisToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\)"), new RightParenthesisToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile(","), new CommaToken()));
+
+    // Sort the patterns from longest pattern to shortest
+    patternRegistry = patternRegistry.stream()
+        .sorted(Comparator.comparing(PatternTokenPair::patternLength).reversed())
+        .toList();
   }
 
   @Override
   public boolean matches(String lexeme) {
-    Token token = registry.get(lexeme);
-    return token != null;
+    return patternRegistry.stream()
+        .filter(e -> e.pattern().matcher(lexeme).matches())
+        .map(e -> e.token())
+        .findFirst()
+        .isPresent();
   }
 
   @Override
   public Token match(String lexeme) {
-    Token token = registry.get(lexeme);
-    if (token == null) {
-      throw new RuntimeException("No token matches the lexeme " + lexeme);
-    }
-    return token;
+    // Filter to the first matching token (which will be the longest one)
+    Token matchedToken = patternRegistry.stream()
+        .filter(e -> e.pattern().matcher(lexeme).matches())
+        .map(e -> e.token())
+        .findFirst()
+        .orElseThrow(() -> new RuntimeException("No token matches the lexeme " + lexeme));
+
+    return matchedToken;
+
   }
 
 }
