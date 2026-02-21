@@ -80,7 +80,6 @@ Instead of unifying single cell references and cell group references at the cell
 chose to unify them at the expression-level with the `CellReference` class. During
 parsing, "B5" and "B5:D12" will both be represented as a `CellReference` node.
 
-
 ## Aggregate operators (milestone 2)
 
 Implementing aggregate operators was very similar to implementing arithmetic operators.
@@ -109,9 +108,4 @@ SUM(A1, A2, A3, B1, B2, B3, C1, C2, C3)
 
 from the perspective of concrete `AggregateOperation`'s. This means they do not have to
 worry at all about cell groups and instead treat everything like a single cell reference.
-
-
-
-
-
 
