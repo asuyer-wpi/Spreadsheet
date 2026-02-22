@@ -8,14 +8,14 @@ package spreadsheet.Model.Parser;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import spreadsheet.Model.Parser.Tokens.*;
 
 public class DefaultTokenRegistry implements TokenRegistry {
 
-  private record PatternTokenPair(Pattern pattern, Supplier<Token> token) {
+  private record PatternTokenPair(Pattern pattern, Function<String, Token> token) {
     /**
      * Returns the length of this patterns string representation
      */
@@ -28,17 +28,19 @@ public class DefaultTokenRegistry implements TokenRegistry {
 
   public DefaultTokenRegistry() {
     patternRegistry = new ArrayList<>();
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\("), () -> new LeftParenthesisToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\)"), () -> new RightParenthesisToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile(","), () -> new CommaToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\+"), () -> new PlusToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("-"), () -> new MinusToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\*"), () -> new StarToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("/"), () -> new SlashToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("SUM"), () -> new SumToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("COUNT"), () -> new CountToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("COUNTA"), () -> new CountAToken()));
-    patternRegistry.add(new PatternTokenPair(Pattern.compile("AVE"), () -> new AveToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\("), s -> new LeftParenthesisToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\)"), s -> new RightParenthesisToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile(","), s -> new CommaToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\+"), s -> new PlusToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("-"), s -> new MinusToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("\\*"), s -> new StarToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("/"), s -> new SlashToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("SUM"), s -> new SumToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("COUNT"), s -> new CountToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("COUNTA"), s -> new CountAToken()));
+    patternRegistry.add(new PatternTokenPair(Pattern.compile("AVE"), s -> new AveToken()));
+    patternRegistry
+        .add(new PatternTokenPair(Pattern.compile("-?\\d*\\.?\\d+"), s -> new NumberToken(s)));
 
     // Sort the patterns from longest pattern to shortest
     patternRegistry = patternRegistry.stream()
@@ -60,7 +62,7 @@ public class DefaultTokenRegistry implements TokenRegistry {
     // Filter to the first matching token (which will be the longest one)
     Token matchedToken = patternRegistry.stream()
         .filter(e -> e.pattern().matcher(lexeme).matches())
-        .map(e -> e.token().get())
+        .map(e -> e.token().apply(lexeme))
         .findFirst()
         .orElseThrow(() -> new RuntimeException("No token matches the lexeme " + lexeme));
 

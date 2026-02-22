@@ -138,6 +138,43 @@ public class LexerTest {
     assertTrue(raw.isEmpty());
   }
 
+  @Test
+  public void numberOneDigitInteger() {
+    StringBuilder raw = new StringBuilder("1");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof NumberToken);
+    assertTrue(raw.isEmpty());
+    assertEquals(1, token.asExpression().evaluate().asDouble());
+  }
+
+
+  @Test
+  public void numberMultiDigitInteger() {
+    StringBuilder raw = new StringBuilder("1234");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof NumberToken);
+    assertTrue(raw.isEmpty());
+    assertEquals(1234, token.asExpression().evaluate().asDouble());
+  }
+
+  @Test
+  public void numberDecimal() {
+    StringBuilder raw = new StringBuilder("1.23");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof NumberToken);
+    assertTrue(raw.isEmpty());
+    assertEquals(1.23, token.asExpression().evaluate().asDouble());
+  }
+
+  @Test
+  public void numberDecimalWithoutDigitBeforePoint() {
+    StringBuilder raw = new StringBuilder(".123");
+    Token token = lexer.tokenizeNext(raw);
+    assertTrue(token instanceof NumberToken);
+    assertTrue(raw.isEmpty());
+    assertEquals(0.123, token.asExpression().evaluate().asDouble());
+  }
+
   // END: Tests for each of the different tokens
 
   @Test
@@ -199,5 +236,21 @@ public class LexerTest {
     assertNull(token);
     assertEquals(0, raw.length());
   }
+
+  // @Test
+  // public void operatorsAndNumbers() {
+  //   StringBuilder raw = new StringBuilder("4.1-1.2");   // <-- this will be interesting
+  //
+  //   Token token = lexer.tokenizeNext(raw);
+  //   assertTrue(token instanceof NumberToken);
+  //   assertEquals(4.1, token.asExpression().evaluate().asDouble());
+  //
+  //   token = lexer.tokenizeNext(raw);
+  //   assertTrue(token instanceof MinusToken);
+  //
+  //   token = lexer.tokenizeNext(raw);
+  //   assertTrue(token instanceof NumberToken);
+  //   assertEquals(1.2, token.asExpression().evaluate().asDouble());
+  // }
 
 }
