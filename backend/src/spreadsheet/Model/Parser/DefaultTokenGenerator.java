@@ -12,52 +12,69 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
+import spreadsheet.Model.Parser.Tokens.NumberToken2;
 import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.OperatorToken;
 
 public class DefaultTokenGenerator implements TokenGenerator {
 
-  private record PatternTokenGeneratorPair(String patternBody, Function<String, Token2> generator) {
+  private record PatternTokenGeneratorPair(String pattern, Function<String, Token2> generator) {
   }
 
   private StringBuilder buffer;
+  private boolean lastWasNumber;
   private static List<PatternTokenGeneratorPair> patterns;
   static {
     patterns = new ArrayList<>();
 
     // Patterns earlier in the list will be matched first
-    patterns.add(new PatternTokenGeneratorPair("\\(", (s) -> new OpenParenthesisToken(s)));
-    patterns.add(new PatternTokenGeneratorPair("\\)", (s) -> new CloseParenthesisToken(s)));
-    patterns.add(new PatternTokenGeneratorPair("[\\+\\-*\\/]", (s) -> new OperatorToken(s)));
-    // patterns.add(new PatternTokenGeneratorPair("-?\\d*\\.?\\d+", (s) -> new
-    // NumberToken(s)));
+    patterns.add(new PatternTokenGeneratorPair("^(\\()(?=.+)", (s) -> new OpenParenthesisToken(s)));
+    patterns.add(new PatternTokenGeneratorPair("^(\\))(?=.+)", (s) -> new CloseParenthesisToken(s)));
+    patterns.add(new PatternTokenGeneratorPair("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken2(s)));
+    patterns.add(new PatternTokenGeneratorPair("^(?:([\\+\\*\\/])(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s)));
   }
 
   public DefaultTokenGenerator() {
     buffer = new StringBuilder();
+    lastWasNumber = false;
   }
 
   @Override
   public Token2 feed(char c) {
     buffer.append(c);
 
-    // Check if the current buffer contains a ready token at the beginning
+    // Special case: a minus sign after a number should be parsed as a minus
+    // operator
+    if (buffer.charAt(0) == '-' && lastWasNumber) {
+      buffer.delete(0, 1);
+      lastWasNumber = false;
+      return new OperatorToken("-");
+    }
+
+    // Check if the current buffer matches any of the patterns
     String currentBuffer = buffer.toString();
     for (PatternTokenGeneratorPair pair : patterns) {
-      String patternBody = pair.patternBody();
-      // Pattern to match a string starting with `patternBody` and containing
-      // characters after
-      Pattern pattern = Pattern.compile("^(" + patternBody + ")(?=.+)");
+      Pattern pattern = Pattern.compile(pair.pattern());
       Matcher matcher = pattern.matcher(currentBuffer);
 
       // If this pattern matches, then remove the lexeme from the start of the buffer
       // and construct the appropriate token
       if (matcher.find()) {
         String matched = matcher.group(1);
+        if (matched == null) {
+          // Some patterns have a second capture group, use that instead
+          matched = matcher.group(2);
+        }
+
+        // Delete the lexeme from the start of the buffer
         buffer.delete(0, matched.length());
 
         // Apply the generator function to return the appropriate token
-        return pair.generator().apply(matched);
+        Token2 token = pair.generator().apply(matched);
+
+        // Remember if this was a number token
+        lastWasNumber = token instanceof NumberToken2;
+        return token;
       }
 
     }

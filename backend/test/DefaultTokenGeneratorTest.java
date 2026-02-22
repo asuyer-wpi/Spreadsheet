@@ -14,7 +14,7 @@ import spreadsheet.Model.Parser.Tokens.*;
 
 public class DefaultTokenGeneratorTest {
 
-  public static final char ETX = '\003';    // end of text character
+  public static final char ETX = '\003'; // end of text character
 
   private DefaultTokenGenerator generator;
   private Token2 token;
@@ -31,6 +31,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(token);
   }
 
+  // Test of single character tokens
 
   @Test
   public void openParenthesisTest() {
@@ -40,7 +41,6 @@ public class DefaultTokenGeneratorTest {
     assertTrue(token instanceof OpenParenthesisToken);
     assertEquals("(", token.getLexeme());
   }
-
 
   @Test
   public void closeParenthesisTest() {
@@ -66,7 +66,6 @@ public class DefaultTokenGeneratorTest {
     assertTrue(token instanceof OperatorToken);
   }
 
-
   @Test
   public void starOperatorTest() {
     token = generator.feed('*');
@@ -75,7 +74,6 @@ public class DefaultTokenGeneratorTest {
     assertTrue(token instanceof OperatorToken);
   }
 
-
   @Test
   public void slashOperatorTest() {
     token = generator.feed('/');
@@ -83,5 +81,125 @@ public class DefaultTokenGeneratorTest {
     token = generator.feed(ETX);
     assertTrue(token instanceof OperatorToken);
   }
-  
+
+  // Test of numbers
+
+  @Test
+  public void numberTest123() {
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('2'));
+    assertNull(generator.feed('3'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+    assertEquals(123d, token.getLiteral());
+  }
+
+  @Test
+  public void negativeInteger() {
+    assertNull(generator.feed('-'));
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('3'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+    assertEquals(-13d, token.getLiteral());
+  }
+
+  @Test
+  public void positiveDecimal() {
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('2'));
+    assertNull(generator.feed('3'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+    assertEquals(1.23, token.getLiteral());
+  }
+
+  @Test
+  public void positveStartsWithDecimalPoint() {
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('0'));
+    assertNull(generator.feed('4'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+    assertEquals(.04, token.getLiteral());
+  }
+
+  @Test
+  public void negativeDecimal() {
+    assertNull(generator.feed('-'));
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('4'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+    assertEquals(-1.4, token.getLiteral());
+  }
+
+  @Test
+  public void negativeStartsWithDecimalPoint() {
+    assertNull(generator.feed('-'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('2'));
+    assertNull(generator.feed('5'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+    assertEquals(-.25, token.getLiteral());
+  }
+
+  // Test numbers with minus operator
+
+  @Test
+  public void minusExpression1() {
+    // 1.5-47 should become (1.5) (-) (47), not (1.5) (-47)
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('5'));
+    token = generator.feed('-');
+    assertTrue(token instanceof NumberToken2);
+    token = generator.feed('4');
+    assertTrue(token instanceof OperatorToken);
+    assertNull(generator.feed('7'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+  }
+
+  @Test
+  public void minusExpression2() {
+    // 1.5+-47 should become (1.5) (+) (-47), not (1.5) (+) (-) (47)
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('5'));
+    token = generator.feed('+');
+    assertTrue(token instanceof NumberToken2);
+    token = generator.feed('-');
+    assertTrue(token instanceof OperatorToken);
+    assertNull(generator.feed('4'));
+    assertNull(generator.feed('7'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+  }
+
+  @Test
+  public void minusExpression3() {
+    // 1.5-(2+2)
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('5'));
+    token = generator.feed('-');
+    assertTrue(token instanceof NumberToken2);
+    token = generator.feed('(');
+    assertTrue(token instanceof OperatorToken);
+    token = generator.feed('2');
+    assertTrue(token instanceof OpenParenthesisToken);
+    token = generator.feed('+');
+    assertTrue(token instanceof NumberToken2);
+    token = generator.feed('2');
+    assertTrue(token instanceof OperatorToken);
+    token = generator.feed(')');
+    assertTrue(token instanceof NumberToken2);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof CloseParenthesisToken);
+  }
+
 }
