@@ -6,15 +6,14 @@
 package spreadsheet.Model.Parser;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
+import spreadsheet.Model.Parser.Tokens.OperatorToken;
 
 public class DefaultTokenGenerator implements TokenGenerator {
 
@@ -29,10 +28,9 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // Patterns earlier in the list will be matched first
     patterns.add(new PatternTokenGeneratorPair("\\(", (s) -> new OpenParenthesisToken(s)));
     patterns.add(new PatternTokenGeneratorPair("\\)", (s) -> new CloseParenthesisToken(s)));
+    patterns.add(new PatternTokenGeneratorPair("[\\+\\-*\\/]", (s) -> new OperatorToken(s)));
     // patterns.add(new PatternTokenGeneratorPair("-?\\d*\\.?\\d+", (s) -> new
     // NumberToken(s)));
-    // patterns.add(new PatternTokenGeneratorPair("\\+-\\*/", (s) -> new
-    // OperatorToken(s)));
   }
 
   public DefaultTokenGenerator() {
@@ -49,7 +47,7 @@ public class DefaultTokenGenerator implements TokenGenerator {
       String patternBody = pair.patternBody();
       // Pattern to match a string starting with `patternBody` and containing
       // characters after
-      Pattern pattern = Pattern.compile("^(" + patternBody + ").+");
+      Pattern pattern = Pattern.compile("^(" + patternBody + ")(?=.+)");
       Matcher matcher = pattern.matcher(currentBuffer);
 
       // If this pattern matches, then remove the lexeme from the start of the buffer
@@ -58,6 +56,7 @@ public class DefaultTokenGenerator implements TokenGenerator {
         String matched = matcher.group(1);
         buffer.delete(0, matched.length());
 
+        // Apply the generator function to return the appropriate token
         return pair.generator().apply(matched);
       }
 

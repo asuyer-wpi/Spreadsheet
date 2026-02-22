@@ -38,6 +38,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(token);
     token = generator.feed(ETX);
     assertTrue(token instanceof OpenParenthesisToken);
+    assertEquals("(", token.getLexeme());
   }
 
 
@@ -45,9 +46,42 @@ public class DefaultTokenGeneratorTest {
   public void closeParenthesisTest() {
     token = generator.feed(')');
     assertNull(token);
-
     token = generator.feed(ETX);
     assertTrue(token instanceof CloseParenthesisToken);
+  }
+
+  @Test
+  public void plusOperatorTest() {
+    token = generator.feed('+');
+    assertNull(token);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OperatorToken);
+  }
+
+  @Test
+  public void minusOperatorTest() {
+    token = generator.feed('-');
+    assertNull(token);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OperatorToken);
+  }
+
+
+  @Test
+  public void starOperatorTest() {
+    token = generator.feed('*');
+    assertNull(token);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OperatorToken);
+  }
+
+
+  @Test
+  public void slashOperatorTest() {
+    token = generator.feed('/');
+    assertNull(token);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OperatorToken);
   }
   
 }
