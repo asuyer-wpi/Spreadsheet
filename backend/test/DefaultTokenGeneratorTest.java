@@ -82,6 +82,15 @@ public class DefaultTokenGeneratorTest {
     assertTrue(token instanceof OperatorToken);
   }
 
+  @Test
+  public void commaSeparatorTest() {
+    token = generator.feed(',');
+    assertNull(token);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof SeparatorToken);
+  }
+
+
   // Test of numbers
 
   @Test

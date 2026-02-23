@@ -17,6 +17,7 @@ import spreadsheet.Model.Parser.Tokens.IdentifierToken;
 import spreadsheet.Model.Parser.Tokens.NumberToken2;
 import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.OperatorToken;
+import spreadsheet.Model.Parser.Tokens.SeparatorToken;
 
 public class DefaultTokenGenerator implements TokenGenerator {
 
@@ -49,6 +50,9 @@ public class DefaultTokenGenerator implements TokenGenerator {
 
     // Identifier contains only letters and is followed by non-alphanumeric character
     patterns.add(new PatternTokenGeneratorPair("^([a-zA-Z]+)(?=[^a-zA-Z0-9])", (s) -> new IdentifierToken(s)));
+
+    // Comma followed by anything
+    patterns.add(new PatternTokenGeneratorPair("^(,)(?=.+)", (s) -> new SeparatorToken(s)));
   }
 
   public DefaultTokenGenerator() {
