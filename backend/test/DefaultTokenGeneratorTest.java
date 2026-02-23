@@ -31,6 +31,13 @@ public class DefaultTokenGeneratorTest {
     assertNull(token);
   }
 
+  @Test
+  public void unknownCharacter() {
+    assertNull(generator.feed('$'));
+    token = generator.feed(ETX);
+    assertNull(token);
+  }
+
   // Test of single character tokens
 
   @Test
