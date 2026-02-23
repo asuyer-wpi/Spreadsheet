@@ -9,7 +9,7 @@ import spreadsheet.Model.Parser.Token;
 
 public class IdentifierToken implements Token {
 
-  private String lexeme;
+  private final String lexeme;
 
   public IdentifierToken(String lexeme) {
     this.lexeme = lexeme;

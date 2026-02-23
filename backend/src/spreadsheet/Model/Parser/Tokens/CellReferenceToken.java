@@ -9,7 +9,7 @@ import spreadsheet.Model.Parser.Token;
 
 public class CellReferenceToken implements Token {
 
-  private String lexeme;
+  private final String lexeme;
 
   public CellReferenceToken(String lexeme) {
     this.lexeme = lexeme;

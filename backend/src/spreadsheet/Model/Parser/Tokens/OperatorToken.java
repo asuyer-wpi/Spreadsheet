@@ -9,7 +9,7 @@ import spreadsheet.Model.Parser.Token;
 
 public class OperatorToken implements Token {
 
-  private String lexeme;
+  private final String lexeme;
 
   public OperatorToken(String lexeme) {
     this.lexeme = lexeme;

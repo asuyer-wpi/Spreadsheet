@@ -9,8 +9,8 @@ import spreadsheet.Model.Parser.Token;
 
 public class NumberToken implements Token {
 
-  private String lexeme;
-  private Number literal;
+  private final String lexeme;
+  private final Number literal;
 
   public NumberToken(String lexeme) {
     this.lexeme = lexeme;
