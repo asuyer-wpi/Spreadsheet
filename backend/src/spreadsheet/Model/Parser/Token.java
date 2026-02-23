@@ -5,7 +5,7 @@
 
 package spreadsheet.Model.Parser;
 
-public interface Token2 {
+public interface Token {
 
   /**
    * Returns the string that was used to generate this token

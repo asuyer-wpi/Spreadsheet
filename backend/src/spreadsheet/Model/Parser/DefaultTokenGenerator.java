@@ -14,14 +14,14 @@ import java.util.regex.Pattern;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.IdentifierToken;
-import spreadsheet.Model.Parser.Tokens.NumberToken2;
+import spreadsheet.Model.Parser.Tokens.NumberToken;
 import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.OperatorToken;
 import spreadsheet.Model.Parser.Tokens.SeparatorToken;
 
 public class DefaultTokenGenerator implements TokenGenerator {
 
-  private record PatternTokenGeneratorPair(String pattern, Function<String, Token2> generator) {
+  private record PatternTokenGeneratorPair(String pattern, Function<String, Token> generator) {
   }
 
   private StringBuilder buffer;
@@ -37,7 +37,7 @@ public class DefaultTokenGenerator implements TokenGenerator {
     patterns.add(new PatternTokenGeneratorPair("^(\\))(?=.+)", (s) -> new CloseParenthesisToken(s)));
 
     // Number (including decimals and negatives) followed by a non-numeric character
-    patterns.add(new PatternTokenGeneratorPair("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken2(s)));
+    patterns.add(new PatternTokenGeneratorPair("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken(s)));
 
     // One of +,*,/ followed by anything, or - followed by a non-numeric character
     // (since - followed by a numeral should match a negative number instead)
@@ -61,7 +61,7 @@ public class DefaultTokenGenerator implements TokenGenerator {
   }
 
   @Override
-  public Token2 feed(char c) {
+  public Token feed(char c) {
     buffer.append(c);
 
     // Special case: a minus sign after a number should be parsed as a minus
@@ -91,10 +91,10 @@ public class DefaultTokenGenerator implements TokenGenerator {
         buffer.delete(0, matched.length());
 
         // Apply the generator function to return the appropriate token
-        Token2 token = pair.generator().apply(matched);
+        Token token = pair.generator().apply(matched);
 
         // Remember if this was a number token
-        lastWasNumber = token instanceof NumberToken2;
+        lastWasNumber = token instanceof NumberToken;
         return token;
       }
 

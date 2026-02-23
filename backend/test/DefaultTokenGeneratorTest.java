@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.Parser.DefaultTokenGenerator;
-import spreadsheet.Model.Parser.Token2;
+import spreadsheet.Model.Parser.Token;
 import spreadsheet.Model.Parser.Tokens.*;
 
 public class DefaultTokenGeneratorTest {
@@ -17,7 +17,7 @@ public class DefaultTokenGeneratorTest {
   public static final char ETX = '\003'; // end of text character
 
   private DefaultTokenGenerator generator;
-  private Token2 token;
+  private Token token;
 
   @BeforeEach
   public void setup() {
@@ -106,7 +106,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('2'));
     assertNull(generator.feed('3'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     assertEquals(123d, token.getLiteral());
   }
 
@@ -116,7 +116,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('1'));
     assertNull(generator.feed('3'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     assertEquals(-13d, token.getLiteral());
   }
 
@@ -127,7 +127,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('2'));
     assertNull(generator.feed('3'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     assertEquals(1.23, token.getLiteral());
   }
 
@@ -137,7 +137,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('0'));
     assertNull(generator.feed('4'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     assertEquals(.04, token.getLiteral());
   }
 
@@ -148,7 +148,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('.'));
     assertNull(generator.feed('4'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     assertEquals(-1.4, token.getLiteral());
   }
 
@@ -159,7 +159,7 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('2'));
     assertNull(generator.feed('5'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     assertEquals(-.25, token.getLiteral());
   }
 
@@ -172,12 +172,12 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('.'));
     assertNull(generator.feed('5'));
     token = generator.feed('-');
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     token = generator.feed('4');
     assertTrue(token instanceof OperatorToken);
     assertNull(generator.feed('7'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
   }
 
   @Test
@@ -187,13 +187,13 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('.'));
     assertNull(generator.feed('5'));
     token = generator.feed('+');
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     token = generator.feed('-');
     assertTrue(token instanceof OperatorToken);
     assertNull(generator.feed('4'));
     assertNull(generator.feed('7'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
   }
 
   @Test
@@ -203,17 +203,17 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('.'));
     assertNull(generator.feed('5'));
     token = generator.feed('-');
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     token = generator.feed('(');
     assertTrue(token instanceof OperatorToken);
     token = generator.feed('2');
     assertTrue(token instanceof OpenParenthesisToken);
     token = generator.feed('+');
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     token = generator.feed('2');
     assertTrue(token instanceof OperatorToken);
     token = generator.feed(')');
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     token = generator.feed(ETX);
     assertTrue(token instanceof CloseParenthesisToken);
   }
@@ -225,12 +225,12 @@ public class DefaultTokenGeneratorTest {
     assertNull(generator.feed('.'));
     assertNull(generator.feed('5'));
     token = generator.feed('-');
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
     token = generator.feed('-');
     assertTrue(token instanceof OperatorToken);
     assertNull(generator.feed('3'));
     token = generator.feed(ETX);
-    assertTrue(token instanceof NumberToken2);
+    assertTrue(token instanceof NumberToken);
   }
 
 

@@ -13,7 +13,7 @@ import java.util.Queue;
  */
 public class TokenStream {
 
-  private Queue<Token2> tokens;
+  private Queue<Token> tokens;
 
   public TokenStream() {
     tokens = new ArrayDeque<>();
@@ -22,7 +22,7 @@ public class TokenStream {
   /**
    * Appends {@code token} to the end of the stream
    */
-  public void append(Token2 token) {
+  public void append(Token token) {
     tokens.add(token);
   }
 
@@ -30,7 +30,7 @@ public class TokenStream {
    * Returns, but does not remove, the token at the start of the stream. Returns
    * null if the stream is empty
    */
-  public Token2 peek() {
+  public Token peek() {
     return tokens.peek();
   }
 
@@ -38,7 +38,7 @@ public class TokenStream {
    * Removes and returns the token at the start of the stream. Returns null of the
    * stream is empty.
    */
-  public Token2 pop() {
+  public Token pop() {
     return tokens.poll();
   }
 

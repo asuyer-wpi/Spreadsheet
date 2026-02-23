@@ -5,14 +5,14 @@
 
 package spreadsheet.Model.Parser.Tokens;
 
-import spreadsheet.Model.Parser.Token2;
+import spreadsheet.Model.Parser.Token;
 
-public class NumberToken2 implements Token2 {
+public class NumberToken implements Token {
 
   private String lexeme;
   private Number literal;
 
-  public NumberToken2(String lexeme) {
+  public NumberToken(String lexeme) {
     this.lexeme = lexeme;
     literal = lexeme.contains(".") ? Double.valueOf(lexeme) : Integer.valueOf(lexeme);
   }

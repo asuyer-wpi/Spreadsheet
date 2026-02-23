@@ -9,18 +9,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.Parser.DefaultTokenGenerator;
-import spreadsheet.Model.Parser.Lexer2;
+import spreadsheet.Model.Parser.Lexer;
 import spreadsheet.Model.Parser.TokenStream;
 import spreadsheet.Model.Parser.Tokens.*;
 
 
 public class Lexer2Test {
 
-  private Lexer2 lexer;
+  private Lexer lexer;
 
   @BeforeEach
   public void setup() {
-    lexer = new Lexer2(new DefaultTokenGenerator());
+    lexer = new Lexer(new DefaultTokenGenerator());
   }
 
   @Test
@@ -70,15 +70,15 @@ public class Lexer2Test {
   @Test
   public void numbersWithSeparators() {
     TokenStream stream = lexer.tokenize("12, -43, 0.34, -0.1, -.4");
-    assertEquals(NumberToken2.class, stream.pop().getClass());
+    assertEquals(NumberToken.class, stream.pop().getClass());
     assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken2.class, stream.pop().getClass());
+    assertEquals(NumberToken.class, stream.pop().getClass());
     assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken2.class, stream.pop().getClass());
+    assertEquals(NumberToken.class, stream.pop().getClass());
     assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken2.class, stream.pop().getClass());
+    assertEquals(NumberToken.class, stream.pop().getClass());
     assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken2.class, stream.pop().getClass());
+    assertEquals(NumberToken.class, stream.pop().getClass());
     assertNull(stream.peek());
   }
 

@@ -8,11 +8,11 @@ package spreadsheet.Model.Parser;
 /**
  * Converts expression strings into {@code TokenStream}s using maximal munch strategy
  */
-public class Lexer2 {
+public class Lexer {
 
   private TokenGenerator tokenGenerator;
 
-  public Lexer2(TokenGenerator generator) {
+  public Lexer(TokenGenerator generator) {
     tokenGenerator = generator;
   }
 
@@ -23,7 +23,7 @@ public class Lexer2 {
     // Remove all whitespace from the input
     input = input.replaceAll("\\s+", "");
 
-    Token2 token;
+    Token token;
     TokenStream tokenStream = new TokenStream();
 
     // Go through each character of the input and feed it to the generator

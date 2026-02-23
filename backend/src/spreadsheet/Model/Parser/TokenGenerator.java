@@ -22,6 +22,6 @@ public interface TokenGenerator {
    * as the input. This will return attempt to return the current token if it
    * matches anything.
    */
-  public Token2 feed(char c);
+  public Token feed(char c);
 
 }

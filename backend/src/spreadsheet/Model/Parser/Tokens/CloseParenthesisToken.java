@@ -5,9 +5,9 @@
 
 package spreadsheet.Model.Parser.Tokens;
 
-import spreadsheet.Model.Parser.Token2;
+import spreadsheet.Model.Parser.Token;
 
-public class CloseParenthesisToken implements Token2 {
+public class CloseParenthesisToken implements Token {
 
   private String lexeme;
 

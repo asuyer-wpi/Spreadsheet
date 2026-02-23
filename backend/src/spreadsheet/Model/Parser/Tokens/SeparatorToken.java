@@ -5,9 +5,9 @@
 
 package spreadsheet.Model.Parser.Tokens;
 
-import spreadsheet.Model.Parser.Token2;
+import spreadsheet.Model.Parser.Token;
 
-public class SeparatorToken implements Token2 {
+public class SeparatorToken implements Token {
 
   private String lexeme;
 
