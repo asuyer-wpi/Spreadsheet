@@ -202,4 +202,49 @@ public class DefaultTokenGeneratorTest {
     assertTrue(token instanceof CloseParenthesisToken);
   }
 
+  @Test
+  public void minusExpression4() {
+    // 1.5--3 should become (1.5) (-) (-3)
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('.'));
+    assertNull(generator.feed('5'));
+    token = generator.feed('-');
+    assertTrue(token instanceof NumberToken2);
+    token = generator.feed('-');
+    assertTrue(token instanceof OperatorToken);
+    assertNull(generator.feed('3'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof NumberToken2);
+  }
+
+
+  // Test of cell reference tokens
+
+  @Test
+  public void singleCellReferenceWithSingleNumber() {
+    assertNull(generator.feed('A'));
+    assertNull(generator.feed('1'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof CellReferenceToken);
+  }
+
+  @Test
+  public void singleCellReferenceWithManyNumbers() {
+    assertNull(generator.feed('A'));
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('2'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof CellReferenceToken);
+  }
+
+  @Test
+  public void singleCellReferenceWithManyLetters() {
+    assertNull(generator.feed('A'));
+    assertNull(generator.feed('D'));
+    assertNull(generator.feed('1'));
+    assertNull(generator.feed('2'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof CellReferenceToken);
+  }
+
 }

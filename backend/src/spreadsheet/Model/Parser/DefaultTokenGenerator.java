@@ -11,6 +11,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.NumberToken2;
 import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
@@ -27,11 +28,23 @@ public class DefaultTokenGenerator implements TokenGenerator {
   static {
     patterns = new ArrayList<>();
 
-    // Patterns earlier in the list will be matched first
+    // Open parenthesis followed by anything
     patterns.add(new PatternTokenGeneratorPair("^(\\()(?=.+)", (s) -> new OpenParenthesisToken(s)));
+
+    // Closed parenthesis followed by anything
     patterns.add(new PatternTokenGeneratorPair("^(\\))(?=.+)", (s) -> new CloseParenthesisToken(s)));
+
+    // Number (including decimals and negatives) followed by a non-numeric character
     patterns.add(new PatternTokenGeneratorPair("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken2(s)));
+
+    // One of +,*,/ followed by anything, or - followed by a non-numeric character
+    // (since - followed by a numeral should match a negative number instead)
     patterns.add(new PatternTokenGeneratorPair("^(?:([\\+\\*\\/])(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s)));
+
+    // Single cell reference (e.g., A2, AB44) or cell range (e.g., A1:B4) followed
+    // by a non-numeric character
+    patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+(?::[A-Za-z]+\\d+)?)(?=[^0-9.])",
+        (s) -> new CellReferenceToken(s)));
   }
 
   public DefaultTokenGenerator() {
