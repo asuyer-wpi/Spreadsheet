@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
+import spreadsheet.Model.Parser.Tokens.IdentifierToken;
 import spreadsheet.Model.Parser.Tokens.NumberToken2;
 import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.OperatorToken;
@@ -45,6 +46,9 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // by a non-numeric character
     patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+(?::[A-Za-z]+\\d+)?)(?=[^0-9.])",
         (s) -> new CellReferenceToken(s)));
+
+    // Identifier contains only letters and is followed by non-alphanumeric character
+    patterns.add(new PatternTokenGeneratorPair("^([a-zA-Z]+)(?=[^a-zA-Z0-9])", (s) -> new IdentifierToken(s)));
   }
 
   public DefaultTokenGenerator() {

@@ -247,4 +247,51 @@ public class DefaultTokenGeneratorTest {
     assertTrue(token instanceof CellReferenceToken);
   }
 
+  // Test of identifier tokens
+
+  @Test
+  public void identifierToken() {
+    assertNull(generator.feed('F'));
+    assertNull(generator.feed('U'));
+    assertNull(generator.feed('N'));
+    assertNull(generator.feed('C'));
+    token = generator.feed(ETX);
+    assertTrue(token instanceof IdentifierToken);
+  }
+
+  @Test
+  public void identifierFollowedByOperator() {
+    assertNull(generator.feed('V'));
+    assertNull(generator.feed('A'));
+    assertNull(generator.feed('R'));
+    token = generator.feed('+');
+    assertTrue(token instanceof IdentifierToken);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OperatorToken);
+  }
+  
+  @Test
+  public void identifierFollowedByOpenParenthesis() {
+    assertNull(generator.feed('S'));
+    assertNull(generator.feed('U'));
+    assertNull(generator.feed('M'));
+    token = generator.feed('(');
+    assertTrue(token instanceof IdentifierToken);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OpenParenthesisToken);
+  }
+  
+  @Test
+  public void cellReferenceNotToBeConfusedWithIdentifier() {
+    // "SUM4" is technically a cell reference since it ends with a number
+    assertNull(generator.feed('S'));
+    assertNull(generator.feed('U'));
+    assertNull(generator.feed('M'));
+    assertNull(generator.feed('4'));    // <-- cell references end with numbers
+    token = generator.feed('(');        // <-- despite having a ( afterwards
+    assertTrue(token instanceof CellReferenceToken);
+    token = generator.feed(ETX);
+    assertTrue(token instanceof OpenParenthesisToken);
+  }
+  
 }
