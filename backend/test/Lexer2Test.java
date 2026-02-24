@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.Parser.DefaultTokenGenerator;
 import spreadsheet.Model.Parser.Lexer;
+import spreadsheet.Model.Parser.MaximalMunchLexer;
 import spreadsheet.Model.Parser.TokenStream;
 import spreadsheet.Model.Parser.Tokens.*;
 
@@ -20,7 +21,7 @@ public class Lexer2Test {
 
   @BeforeEach
   public void setup() {
-    lexer = new Lexer(new DefaultTokenGenerator());
+    lexer = new MaximalMunchLexer(new DefaultTokenGenerator());
   }
 
   @Test
