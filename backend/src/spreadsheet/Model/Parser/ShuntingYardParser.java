@@ -7,13 +7,19 @@ package spreadsheet.Model.Parser;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.LinkedList;
+import java.util.Queue;
 
 import spreadsheet.Model.Expression.Expression;
 
 public class ShuntingYardParser implements Parser {
 
-  public ShuntingYardParser() {
+  private TokenPropertyDefinition properties;
+  private Queue<Integer> argCounts;
 
+  public ShuntingYardParser() {
+    properties = new DefaultTokenProperties();
+    argCounts = new LinkedList<>();
   }
 
   @Override
@@ -26,12 +32,65 @@ public class ShuntingYardParser implements Parser {
     Deque<Token> operatorDeque = new ArrayDeque<>();
     Deque<Integer> argumentDeque = new ArrayDeque<>();
     TokenStream outputStream = new TokenStream();
+    argCounts.clear();
 
     Token token;
     while ((token = stream.pop()) != null) {
-      // if (isConstant(token) || isCellSymbol(token)) {
-      // outputStream.append(token);
-      // }
+      if (properties.isConstant(token)) {
+        outputStream.append(token);
+      } else if (properties.isCallable(token)) {
+        operatorDeque.push(token);
+        argumentDeque.push(1);
+      } else if (properties.isOperator(token)) {
+        Token o2 = operatorDeque.peek(); // operator at the top of the stack (or null)
+        // System.out.println("Encountered operator: " + token.getLexeme() + ". Top of stack: " + (o2 != null ? o2.getLexeme() : "null"));
+        // System.out.println("token precedence: " + properties.precedence(token));
+        // System.out.println("o2 precedence: " + properties.precedence(o2));
+        while (!operatorDeque.isEmpty()
+            && !properties.isOpenParenthesis(o2)
+            && (properties.precedence(o2) > properties.precedence(token)
+                || (properties.precedence(o2) == properties.precedence(token)
+                    && properties.associativity(token) == Associativity.Left))) {
+          // System.out.println("Popping token: " + o2.getLexeme());
+          outputStream.append(operatorDeque.pop());
+          o2 = operatorDeque.peek();
+        }
+        // System.out.println("Pushing operator: " + token.getLexeme());
+        operatorDeque.push(token);
+      } else if (properties.isOpenParenthesis(token)) {
+        operatorDeque.push(token);
+      } else if (properties.isCloseParenthesis(token)) {
+        while (!properties.isOpenParenthesis(operatorDeque.peek())) {
+          outputStream.append(operatorDeque.pop());
+        }
+        operatorDeque.pop(); // Pop open parenthesis
+
+        // If the next token in the operator queue is a callable token, then the
+        // tokens just popped were the operands
+        if (!operatorDeque.isEmpty() && properties.isCallable(operatorDeque.peek())) {
+          // Add callable to the output stream
+          outputStream.append(operatorDeque.pop());
+
+          // Remember the argument count
+          int argCount = argumentDeque.pop();
+          argCounts.add(argCount);
+        }
+      } else if (properties.isSeparator(token)) {
+        // Pop operators to output until reaching open parenthesis
+        while (!properties.isOpenParenthesis(operatorDeque.peek())) {
+          operatorDeque.offer(operatorDeque.pop());
+        }
+
+        // Incremement current callable's argument count
+        int currentCount = argumentDeque.pop();
+        argumentDeque.push(currentCount + 1);
+      }
+    }
+
+    // Pop remaining operators from the operator stack to output stream
+    while (!operatorDeque.isEmpty()) {
+      // System.out.println("Popping until empyt: " + operatorDeque.peek().getLexeme());
+      outputStream.append(operatorDeque.pop());
     }
 
     return outputStream;
@@ -39,8 +98,18 @@ public class ShuntingYardParser implements Parser {
 
   private Expression postfixToExpression(TokenStream stream) {
     Deque<Expression> exprStack = new ArrayDeque<>();
-    
+
     return exprStack.pop();
+  }
+
+  // Helper functions:
+
+  private int getNextArgCount() {
+    Integer count = argCounts.poll();
+    if (count == null) {
+      return 0; // ?
+    }
+    return count.intValue();
   }
 
 }
