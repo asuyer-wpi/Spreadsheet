@@ -43,25 +43,28 @@ public class ShuntingYardParser implements Parser {
         argumentDeque.push(1);
       } else if (properties.isOperator(token)) {
         Token o2 = operatorDeque.peek(); // operator at the top of the stack (or null)
-        // System.out.println("Encountered operator: " + token.getLexeme() + ". Top of stack: " + (o2 != null ? o2.getLexeme() : "null"));
-        // System.out.println("token precedence: " + properties.precedence(token));
-        // System.out.println("o2 precedence: " + properties.precedence(o2));
         while (!operatorDeque.isEmpty()
             && !properties.isOpenParenthesis(o2)
             && (properties.precedence(o2) > properties.precedence(token)
                 || (properties.precedence(o2) == properties.precedence(token)
                     && properties.associativity(token) == Associativity.Left))) {
-          // System.out.println("Popping token: " + o2.getLexeme());
           outputStream.append(operatorDeque.pop());
           o2 = operatorDeque.peek();
         }
-        // System.out.println("Pushing operator: " + token.getLexeme());
         operatorDeque.push(token);
       } else if (properties.isOpenParenthesis(token)) {
         operatorDeque.push(token);
       } else if (properties.isCloseParenthesis(token)) {
         while (!properties.isOpenParenthesis(operatorDeque.peek())) {
+          if (operatorDeque.isEmpty()) {
+            throw new ParserException("Mismatched parenthesis");
+          }
           outputStream.append(operatorDeque.pop());
+        }
+        
+        // Make sure there is an open parenthesis at the top of the stack
+        if (!properties.isOpenParenthesis(operatorDeque.peek())) {
+          throw new ParserException("Missing an open parenthesis");
         }
         operatorDeque.pop(); // Pop open parenthesis
 
@@ -89,7 +92,10 @@ public class ShuntingYardParser implements Parser {
 
     // Pop remaining operators from the operator stack to output stream
     while (!operatorDeque.isEmpty()) {
-      // System.out.println("Popping until empyt: " + operatorDeque.peek().getLexeme());
+      // Make sure there is an open parenthesis at the top of the stack
+      if (properties.isOpenParenthesis(operatorDeque.peek())) {
+        throw new ParserException("Missing an open parenthesis");
+      }
       outputStream.append(operatorDeque.pop());
     }
 

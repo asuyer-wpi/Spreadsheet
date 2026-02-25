@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
+import spreadsheet.Model.Parser.ParserException;
 import spreadsheet.Model.Parser.ShuntingYardParser;
 import spreadsheet.Model.Parser.TokenStream;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
@@ -51,12 +52,7 @@ public class InfixToPostfixTest {
    * return value.
    */
   public void invoke() {
-    try {
-      stream = (TokenStream) infixToPostfix.invoke(parser, stream);
-    } catch (Exception e) {
-      fail("Invokation failure: " + e.getMessage());
-      e.printStackTrace();
-    }
+    stream = (TokenStream) assertDoesNotThrow(() -> infixToPostfix.invoke(parser, stream));
   }
 
   @Test
@@ -341,6 +337,53 @@ public class InfixToPostfixTest {
     assertEquals("A3", stream.pop().getLexeme());
     assertEquals("SUM", stream.pop().getLexeme());
     assertEquals("-", stream.pop().getLexeme());
+  }
+
+  // Test error cases
+
+  @Test
+  public void mismatchedParenthesis1() {
+    // (1 + 2
+    stream.append(new OpenParenthesisToken("("));
+    stream.append(new NumberToken("1"));
+    stream.append(new OperatorToken("+"));
+    stream.append(new NumberToken("2"));
+    assertThrows(InvocationTargetException.class, () -> infixToPostfix.invoke(parser, stream));
+  }
+
+  @Test
+  public void mismatchedParenthesis2() {
+    // 1 + (2
+    stream.append(new NumberToken("1"));
+    stream.append(new OperatorToken("+"));
+    stream.append(new OpenParenthesisToken("("));
+    stream.append(new NumberToken("2"));
+    assertThrows(InvocationTargetException.class, () -> infixToPostfix.invoke(parser, stream));
+  }
+
+  @Test
+  public void mismatchedParenthesis3() {
+    // (1 + (2)
+    stream.append(new OpenParenthesisToken("("));
+    stream.append(new NumberToken("1"));
+    stream.append(new OperatorToken("+"));
+    stream.append(new OpenParenthesisToken("("));
+    stream.append(new NumberToken("2"));
+    stream.append(new CloseParenthesisToken(")"));
+    assertThrows(InvocationTargetException.class, () -> infixToPostfix.invoke(parser, stream));
+  }
+
+  @Test
+  public void validButWierdParenthesis() {
+    // (1 + (2))
+    stream.append(new OpenParenthesisToken("("));
+    stream.append(new NumberToken("1"));
+    stream.append(new OperatorToken("+"));
+    stream.append(new OpenParenthesisToken("("));
+    stream.append(new NumberToken("2"));
+    stream.append(new CloseParenthesisToken(")"));
+    stream.append(new CloseParenthesisToken(")"));
+    invoke();
   }
 }
 
