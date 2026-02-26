@@ -16,6 +16,7 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import spreadsheet.Model.Parser.ParserException;
 import spreadsheet.Model.Parser.ShuntingYardParser;
+import spreadsheet.Model.Parser.Token;
 import spreadsheet.Model.Parser.TokenStream;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
@@ -299,6 +300,7 @@ public class InfixToPostfixTest {
     assertEquals("B2", stream.pop().getLexeme());
     assertEquals("3", stream.pop().getLexeme());
     assertEquals("SUM", stream.pop().getLexeme());
+    assertEquals("3", stream.pop().getLexeme()); // <-- argument count token
   }
 
   @Test
@@ -318,6 +320,7 @@ public class InfixToPostfixTest {
     assertEquals("3", stream.pop().getLexeme());
     assertEquals("+", stream.pop().getLexeme());
     assertEquals("SUM", stream.pop().getLexeme());
+    assertEquals("2", stream.pop().getLexeme()); // <-- argument count token
   }
 
   @Test
@@ -336,6 +339,7 @@ public class InfixToPostfixTest {
     assertEquals("2", stream.pop().getLexeme());
     assertEquals("A3", stream.pop().getLexeme());
     assertEquals("SUM", stream.pop().getLexeme());
+    assertEquals("2", stream.pop().getLexeme()); // <-- argument count token
     assertEquals("-", stream.pop().getLexeme());
   }
 
@@ -386,4 +390,3 @@ public class InfixToPostfixTest {
     invoke();
   }
 }
-

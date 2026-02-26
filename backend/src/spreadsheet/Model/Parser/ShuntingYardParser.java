@@ -6,8 +6,11 @@
 package spreadsheet.Model.Parser;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 
 import spreadsheet.Model.Expression.Expression;
@@ -15,24 +18,46 @@ import spreadsheet.Model.Expression.Expression;
 public class ShuntingYardParser implements Parser {
 
   private TokenPropertyDefinition properties;
-  private Queue<Integer> argCounts;
+  private ExpressionFactory factory;
+
+  /**
+   * A special token used to keep track of the number of operands for a callable
+   * operator
+   */
+  private class ArgCountToken implements Token {
+    private Integer count;
+
+    public ArgCountToken(Integer count) {
+      this.count = count;
+    }
+
+    @Override
+    public String getLexeme() {
+      return count.toString();
+    }
+
+    @Override
+    public Object getLiteral() {
+      return count;
+    }
+  }
 
   public ShuntingYardParser() {
     properties = new DefaultTokenProperties();
-    argCounts = new LinkedList<>();
+    factory = new DefaultExpressionFactory();
   }
 
   @Override
   public Expression parse(TokenStream stream) throws ParserException {
     stream = infixToPostfix(stream);
-    return null;
+    return postfixToExpression(stream);
+    // return null;
   }
 
   private TokenStream infixToPostfix(TokenStream stream) {
     Deque<Token> operatorDeque = new ArrayDeque<>();
     Deque<Integer> argumentDeque = new ArrayDeque<>();
     TokenStream outputStream = new TokenStream();
-    argCounts.clear();
 
     Token token;
     while ((token = stream.pop()) != null) {
@@ -61,7 +86,7 @@ public class ShuntingYardParser implements Parser {
           }
           outputStream.append(operatorDeque.pop());
         }
-        
+
         // Make sure there is an open parenthesis at the top of the stack
         if (!properties.isOpenParenthesis(operatorDeque.peek())) {
           throw new ParserException("Missing an open parenthesis");
@@ -76,7 +101,7 @@ public class ShuntingYardParser implements Parser {
 
           // Remember the argument count
           int argCount = argumentDeque.pop();
-          argCounts.add(argCount);
+          outputStream.append(new ArgCountToken(argCount));
         }
       } else if (properties.isSeparator(token)) {
         // Pop operators to output until reaching open parenthesis
@@ -105,17 +130,29 @@ public class ShuntingYardParser implements Parser {
   private Expression postfixToExpression(TokenStream stream) {
     Deque<Expression> exprStack = new ArrayDeque<>();
 
-    return exprStack.pop();
-  }
+    Token token;
+    while ((token = stream.pop()) != null) {
+      if (properties.isConstant(token)) {
+        Expression leaf = factory.createLeaf(token);
+        exprStack.push(leaf);
+      } else {
+        // Get the argument count (operators have 2 operands)
+        int argCount = properties.isOperator(token) ? 2 : (Integer) stream.pop().getLiteral();
+        List<Expression> operands = new ArrayList<>(argCount);
 
-  // Helper functions:
+        // Pop expressions from stack into operands
+        for (int i = 0; i < argCount; i++) {
+          operands.add(exprStack.pop());
+        }
 
-  private int getNextArgCount() {
-    Integer count = argCounts.poll();
-    if (count == null) {
-      return 0; // ?
+        Collections.reverse(operands);
+
+        Expression composite = factory.createComposite(token, operands.toArray(new Expression[0]));
+        exprStack.push(composite);
+      }
     }
-    return count.intValue();
+
+    return exprStack.pop();
   }
 
 }
