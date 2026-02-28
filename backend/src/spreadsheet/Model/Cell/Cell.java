@@ -9,48 +9,94 @@
  */
 package spreadsheet.Model.Cell;
 
+import java.util.List;
 import java.util.ArrayList;
+
 import spreadsheet.Model.Expression.Expression;
 
 /**
  * Cell class representing a single cell in the spreadsheet.
  */
-public class Cell {
-    /*The current value of the cell, either a constant or the result of evaluating its expression
-    * if the expression of the cell is not null, then "value" holds the value the expression evaluates to.
-    * */
-    private CellValue value = null;
-    /* expression is the expression assigned to the cell, if any
-    * if the cell is assigned a constant value, expression will be null. */
-    private Expression expression;
+public class Cell implements CellSubject, CellObserver {
+  /*
+   * The current value of the cell, either a constant or the result of evaluating
+   * its expression
+   * if the expression of the cell is not null, then "value" holds the value the
+   * expression evaluates to.
+   */
+  private CellValue value = null;
+  /*
+   * expression is the expression assigned to the cell, if any
+   * if the cell is assigned a constant value, expression will be null.
+   */
+  private Expression expression;
 
-    public Cell(CellValue value){
-        this.value = value;
-    }
+  /**
+   * List of cells that depend on (i.e., reference) this cell
+   */
+  private List<Cell> observers;
 
-    public CellValue getCellValue(){
-        return this.value;
-    }
+  public Cell(CellValue value) {
+    this.value = value;
+    observers = new ArrayList<>();
+  }
 
-    public CellValue setCellValue(CellValue newValue){
-        this.expression = null;
-        this.value = newValue;
-        return this.value;
-    }
+  public CellValue getCellValue() {
+    return this.value;
+  }
 
-    /**
-     * --------------------------------------------------------
-     *          EXPRESSION METHODS
-     * --------------------------------------------------------
-     */
-    public void setExpression(Expression expression){
-        this.expression = expression;
-        this.value = expression.evaluate();
-    }
+  /**
+   * Updates this Cells value to {@code newValue} and notifies any observers of
+   * the change.
+   */
+  public CellValue setCellValue(CellValue newValue) {
+    this.expression = null;
+    this.value = newValue;
+    notifyObservers();
+    return this.value;
+  }
 
-    public Expression getExpression(){
-        return this.expression;
-    }
+  /*
+   * --------------------------------------------------------
+   * EXPRESSION METHODS
+   * --------------------------------------------------------
+   */
 
+  /**
+   * Updates this Cells expression to {@code expression} and notifies any
+   * observees of the change
+   */
+  public void setExpression(Expression expression) {
+    this.expression = expression;
+    this.value = expression.evaluate();
+    notifyObservers();
+  }
 
+  public Expression getExpression() {
+    return this.expression;
+  }
+
+  // Observer and Subject methods
+
+  @Override
+  public void update() {
+    // Re-evaluate
+    this.value = expression.evaluate();
+  }
+
+  @Override
+  public void addObserverCell(Cell cell) {
+    observers.add(cell);
+  }
+
+  @Override
+  public void removeObserverCell(Cell cell) {
+    observers.remove(cell);
+  }
+
+  @Override
+  public void notifyObservers() {
+    // Call update on all observers
+    observers.stream().forEach(Cell::update);
+  }
 }
