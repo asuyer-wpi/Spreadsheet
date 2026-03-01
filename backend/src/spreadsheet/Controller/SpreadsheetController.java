@@ -55,51 +55,51 @@ public class SpreadsheetController {
         // See SampleGETResponse.md file for example output
     }
 
-    /* ---------------------------------------
+  /* ---------------------------------------
        POST request to update single cell
        Update cell at {coord} with provided value and/or expression
        Body: { "value": number } OR { "expression": "=A1+B1" } (leading '=' optional)
        Returns the single-row object containing the updated cell
        --------------------------------------- */
-    @PostMapping("/cell/{coord}")
-    public ResponseEntity<?> postCellGrid(@PathVariable String coord, @RequestBody Map<String, Object> body) {
-        CellCoord cc;
-        try {
-            cc = parseCoord(coord);
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Invalid coordinate: " + coord));
-        }
-
-        Cell comp = getCellIfExists(cc);
-
-        // Update value if provided
-        if (body.containsKey("value")) {
-            Object v = body.get("value");
-            try {
-                comp.setCellValue(parseCellValue(v));
-            } catch (Exception e) {
-                return ResponseEntity.badRequest().body(Map.of("error", "'value' must be numeric"));
-            }
-        }
-        // Update expression if provided
-        if (body.containsKey("expression")) {
-            Object exprObj = body.get("expression");
-            if (exprObj == null) {
-                comp.setExpression(null);
-            } else {
-                String exprStr = String.valueOf(exprObj);
-                try {
-                    Expression expr = ExpressionParser.convertExpression(exprStr);
-                    comp.setExpression(expr);
-                } catch (Exception ex) {
-                    return ResponseEntity.badRequest().body(Map.of("error", "Invalid expression: " + ex.getMessage()));
-                }
-            }
-        }
-        Map<String, Object> rowJson = buildEmptyRow(cc.getRow());
-        rowJson.put(toColumnName(cc.getCol()), buildCellJson(comp));
-        return ResponseEntity.ok(rowJson);
+  @PostMapping("/cell/{coord}")
+  public ResponseEntity<?> postCellGrid(@PathVariable String coord, @RequestBody Map<String, Object> body) {
+    CellCoord cc;
+    try {
+      cc = parseCoord(coord);
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(Map.of("error", "Invalid coordinate: " + coord));
     }
+
+    CellUpdateRequest updateRequest = null;
+
+    // Update value if provided
+    if (body.containsKey("value")) {
+      Object v = body.get("value");
+      updateRequest = new CellUpdateRequest(cc, parseCellValue(v));
+    }
+
+    // Update expression if provided (which will also update the value)
+    if (body.containsKey("expression")) {
+      Object exprObj = body.get("expression");
+      String exprStr = String.valueOf(exprObj);
+      try {
+        Expression expr = ExpressionParser.convertExpression(exprStr);
+        updateRequest = new CellUpdateRequest(cc, expr);
+      } catch (Exception ex) {
+        return ResponseEntity.badRequest().body(Map.of("error", "Invalid expression: " + ex.getMessage()));
+      }
+    }
+
+    if (updateRequest != null) {
+      updateRequest.execute();
+    }
+
+    // Build the response
+    Cell comp = getCellIfExists(cc);
+    Map<String, Object> rowJson = buildEmptyRow(cc.getRow());
+    rowJson.put(toColumnName(cc.getCol()), buildCellJson(comp));
+    return ResponseEntity.ok(rowJson);
+  }
 
     /* ---------------------------------------
        Helper methods

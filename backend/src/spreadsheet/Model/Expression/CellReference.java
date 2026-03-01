@@ -70,6 +70,10 @@ public class CellReference implements Expression {
 
   }
 
+  public List<CellCoord> getReferenceCoords() {
+    return referenced;
+  }
+
   @Override
   public void addOperand(Expression... expression) {
     throw new UnsupportedOperationException("CellReference nodes do not have operands");
