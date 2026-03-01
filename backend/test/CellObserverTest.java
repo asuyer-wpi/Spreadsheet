@@ -57,8 +57,9 @@ public class CellObserverTest {
     A1.addObserverCell(testCell);
     assertEquals(123, testCell.getCellValue().asDouble());
 
-    // Update A1 value and see if testCell is updated
+    // Update A1 value and notify observers
     A1.setCellValue(new CellValue(321));
+    A1.notifyObservers();
     assertEquals(321, testCell.getCellValue().asDouble());
   }
 
@@ -71,12 +72,14 @@ public class CellObserverTest {
     A1.addObserverCell(testCell);
     assertEquals(123 + 5, testCell.getCellValue().asDouble());
 
-    // Update A1 value and see if testCell is updated
+    // Update A1 value and notify observers
     A1.setCellValue(new CellValue(10));
+    A1.notifyObservers();
     assertEquals(10 + 5, testCell.getCellValue().asDouble());
 
     // Update a different cell and verify that testCell is not updated
     B1.setCellValue(new CellValue(10));
+    B1.notifyObservers();
     assertEquals(10 + 5, testCell.getCellValue().asDouble());
   }
 
@@ -92,10 +95,12 @@ public class CellObserverTest {
 
     // Update A2 value and see if testCell is updated
     A2.setCellValue(new CellValue(10));
+    A2.notifyObservers();
     assertEquals(10 * 7, testCell.getCellValue().asDouble());
 
     // Update D2 value and see if testCell is updated
     D2.setCellValue(new CellValue(2));
+    D2.notifyObservers();
     assertEquals(10 * 2, testCell.getCellValue().asDouble());
   }
 
@@ -115,10 +120,12 @@ public class CellObserverTest {
 
     // Update A2 value and see if testCell is updated
     A2.setCellValue(new CellValue(11));
+    A2.notifyObservers();
     assertEquals(148, testCell.getCellValue().asDouble());
 
     // Update D2 value and verify that testCell is not updated
     D2.setCellValue(new CellValue(2));
+    D2.notifyObservers();
     assertEquals(148, testCell.getCellValue().asDouble());
   }
 

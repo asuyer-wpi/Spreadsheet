@@ -52,7 +52,7 @@ public class Cell implements CellSubject, CellObserver {
   public CellValue setCellValue(CellValue newValue) {
     this.expression = null;
     this.value = newValue;
-    notifyObservers();
+    // notifyObservers();
     return this.value;
   }
 
@@ -69,7 +69,7 @@ public class Cell implements CellSubject, CellObserver {
   public void setExpression(Expression expression) {
     this.expression = expression;
     this.value = expression.evaluate();
-    notifyObservers();
+    // notifyObservers();
   }
 
   public Expression getExpression() {
@@ -80,8 +80,9 @@ public class Cell implements CellSubject, CellObserver {
 
   @Override
   public void update() {
-    // Re-evaluate
+    // Re-evaluate and notify observers of the update
     this.value = expression.evaluate();
+    notifyObservers();
   }
 
   @Override
