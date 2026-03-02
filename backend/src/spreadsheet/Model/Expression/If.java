@@ -26,4 +26,11 @@ public class If extends Operation {
     }
   }
 
+  @Override
+  public String toString() {
+    return "IF("
+        + getOperands().get(0).toString() + ", "
+        + getOperands().get(1).toString() + ", "
+        + getOperands().get(2).toString() + ")";
+  }
 }

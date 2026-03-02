@@ -96,4 +96,17 @@ public class Lexer2Test {
     assertNull(stream.peek());
   }
 
+  @Test
+  public void ifExpression() {
+    TokenStream stream = lexer.tokenize("IF(1, 100, 200)");
+    assertInstanceOf(IdentifierToken.class, stream.pop());
+    assertInstanceOf(OpenParenthesisToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(SeparatorToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(SeparatorToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(CloseParenthesisToken.class, stream.pop());
+    assertNull(stream.peek());
+  }
 }

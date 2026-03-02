@@ -17,6 +17,7 @@ import spreadsheet.Model.Expression.Count;
 import spreadsheet.Model.Expression.CountA;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.If;
 import spreadsheet.Model.Expression.Multiplication;
 import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Expression.Sum;
@@ -39,6 +40,7 @@ public class DefaultExpressionFactory implements ExpressionFactory {
     operatorCreatorMap.put("COUNT", (operands) -> new Count(operands));
     operatorCreatorMap.put("COUNTA", (operands) -> new CountA(operands));
     operatorCreatorMap.put("AVE", (operands) -> new Ave(operands));
+    operatorCreatorMap.put("IF", (operands) -> new If(operands[0], operands[1], operands[2]));
   }
 
   public DefaultExpressionFactory() {
