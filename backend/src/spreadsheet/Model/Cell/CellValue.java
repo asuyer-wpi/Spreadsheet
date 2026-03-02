@@ -33,6 +33,20 @@ public class CellValue {
     public boolean isInteger() { return value instanceof Integer; }
     public boolean isList() { return value instanceof List; }
 
+    public boolean isTruthy() { 
+      // If this is a boolean, return the boolean value
+      if (value instanceof Boolean) {
+          return (Boolean) value;
+      }
+
+      // If this is numeric, return true if nonzero
+      if (isDouble() || isInteger()) {
+          return asDouble() != 0.0;
+      }
+
+      // Return false for all other cases
+      return false;
+    }
 
     public Double asDouble()  {
         if (isDouble() || isInteger())  return ((Number) value).doubleValue();
