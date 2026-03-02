@@ -43,12 +43,15 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // (since - followed by a numeral should match a negative number instead)
     patterns.add(new PatternTokenGeneratorPair("^(?:([\\+\\*\\/])(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s)));
 
-    // Single cell reference (e.g., A2, AB44) or cell range (e.g., A1:B4) followed
-    // by a non-numeric character
-    patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+(?::[A-Za-z]+\\d+)?)(?=[^0-9.])",
-        (s) -> new CellReferenceToken(s)));
+    // Cell range (e.g., A1:B4) followed by a non-numeric character.
+    patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+:[A-Za-z]+\\d+)(?=[^0-9.])", (s) -> new CellReferenceToken(s)));
 
-    // Identifier contains only letters and is followed by non-alphanumeric character
+    // Single cell reference (e.g., A2, AB44) followed by a non-numeric character
+    // that is not ':' since that would indicate a cell group
+    patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+)(?=[^0-9.:])", (s) -> new CellReferenceToken(s)));
+
+    // Identifier contains only letters and is followed by non-alphanumeric
+    // character
     patterns.add(new PatternTokenGeneratorPair("^([a-zA-Z]+)(?=[^a-zA-Z0-9])", (s) -> new IdentifierToken(s)));
 
     // Comma followed by anything
@@ -101,6 +104,12 @@ public class DefaultTokenGenerator implements TokenGenerator {
     }
 
     return null;
+  }
+
+  @Override
+  public void reset() {
+    buffer = new StringBuilder();
+    lastWasNumber = false;
   }
 
 }

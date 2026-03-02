@@ -24,4 +24,10 @@ public interface TokenGenerator {
    */
   public Token feed(char c);
 
+  /**
+   * Resets the state of this token generator so that it can start generating
+   * tokens again from the beginining
+   */
+  public void reset();
+
 }

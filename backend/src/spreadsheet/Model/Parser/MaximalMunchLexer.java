@@ -23,6 +23,7 @@ public class MaximalMunchLexer implements Lexer {
 
     Token token;
     TokenStream tokenStream = new TokenStream();
+    tokenGenerator.reset();
 
     // Go through each character of the input and feed it to the generator
     for (char c : input.toCharArray()) {
