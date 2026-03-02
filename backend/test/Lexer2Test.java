@@ -53,36 +53,36 @@ public class Lexer2Test {
   @Test
   public void allTheOperators() {
     TokenStream stream = lexer.tokenize("+-/*");
-    assertEquals(OperatorToken.class, stream.pop().getClass());
-    assertEquals(OperatorToken.class, stream.pop().getClass());
-    assertEquals(OperatorToken.class, stream.pop().getClass());
-    assertEquals(OperatorToken.class, stream.pop().getClass());
+    assertInstanceOf(OperatorToken.class, stream.pop());
+    assertInstanceOf(OperatorToken.class, stream.pop());
+    assertInstanceOf(OperatorToken.class, stream.pop());
+    assertInstanceOf(OperatorToken.class, stream.pop());
     assertNull(stream.peek());
   }
 
   @Test
   public void parenthesisTokens() {
     TokenStream stream = lexer.tokenize("(()()");
-    assertEquals(OpenParenthesisToken.class, stream.pop().getClass());
-    assertEquals(OpenParenthesisToken.class, stream.pop().getClass());
-    assertEquals(CloseParenthesisToken.class, stream.pop().getClass());
-    assertEquals(OpenParenthesisToken.class, stream.pop().getClass());
-    assertEquals(CloseParenthesisToken.class, stream.pop().getClass());
+    assertInstanceOf(OpenParenthesisToken.class, stream.pop());
+    assertInstanceOf(OpenParenthesisToken.class, stream.pop());
+    assertInstanceOf(CloseParenthesisToken.class, stream.pop());
+    assertInstanceOf(OpenParenthesisToken.class, stream.pop());
+    assertInstanceOf(CloseParenthesisToken.class, stream.pop());
     assertNull(stream.peek());
   }
 
   @Test
   public void numbersWithSeparators() {
     TokenStream stream = lexer.tokenize("12, -43, 0.34, -0.1, -.4");
-    assertEquals(NumberToken.class, stream.pop().getClass());
-    assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken.class, stream.pop().getClass());
-    assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken.class, stream.pop().getClass());
-    assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken.class, stream.pop().getClass());
-    assertEquals(SeparatorToken.class, stream.pop().getClass());
-    assertEquals(NumberToken.class, stream.pop().getClass());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(SeparatorToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(SeparatorToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(SeparatorToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
+    assertInstanceOf(SeparatorToken.class, stream.pop());
+    assertInstanceOf(NumberToken.class, stream.pop());
     assertNull(stream.peek());
   }
 
