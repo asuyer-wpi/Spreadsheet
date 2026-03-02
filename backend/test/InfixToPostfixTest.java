@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
+import spreadsheet.Model.Parser.DefaultExpressionFactory;
+import spreadsheet.Model.Parser.DefaultTokenProperties;
 import spreadsheet.Model.Parser.ParserException;
 import spreadsheet.Model.Parser.ShuntingYardParser;
 import spreadsheet.Model.Parser.Token;
@@ -45,7 +47,10 @@ public class InfixToPostfixTest {
   @BeforeEach
   public void setup() {
     stream = new TokenStream();
-    parser = new ShuntingYardParser();
+    parser = new ShuntingYardParser(
+      new DefaultTokenProperties(),
+      new DefaultExpressionFactory()
+    );
   }
 
   /**

@@ -42,9 +42,9 @@ public class ShuntingYardParser implements Parser {
     }
   }
 
-  public ShuntingYardParser() {
-    properties = new DefaultTokenProperties();
-    factory = new DefaultExpressionFactory();
+  public ShuntingYardParser(TokenPropertyDefinition properties, ExpressionFactory factory) {
+    this.properties = properties;
+    this.factory = factory;
   }
 
   @Override

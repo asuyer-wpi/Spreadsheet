@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Parser.DefaultExpressionFactory;
+import spreadsheet.Model.Parser.DefaultTokenProperties;
 import spreadsheet.Model.Parser.Parser;
 import spreadsheet.Model.Parser.ShuntingYardParser;
 import spreadsheet.Model.Parser.Token;
@@ -28,7 +30,10 @@ public class ParserTest {
 
   @BeforeEach
   public void setup() {
-    parser = new ShuntingYardParser();
+    parser = new ShuntingYardParser(
+      new DefaultTokenProperties(),
+      new DefaultExpressionFactory()
+    );
     stream = new TokenStream();
   }
 

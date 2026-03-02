@@ -22,6 +22,8 @@ import spreadsheet.Model.Expression.Multiplication;
 import spreadsheet.Model.Expression.Operation;
 import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Expression.Terminal;
+import spreadsheet.Model.Parser.DefaultExpressionFactory;
+import spreadsheet.Model.Parser.DefaultTokenProperties;
 import spreadsheet.Model.Parser.ParserException;
 import spreadsheet.Model.Parser.ShuntingYardParser;
 import spreadsheet.Model.Parser.Token;
@@ -59,7 +61,10 @@ public class PostfixToExpressionTest {
   @BeforeEach
   public void setup() {
     stream = new TokenStream();
-    parser = new ShuntingYardParser();
+    parser = new ShuntingYardParser(
+      new DefaultTokenProperties(),
+      new DefaultExpressionFactory()
+    );
   }
 
   /**
