@@ -19,6 +19,7 @@ import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Expression.Operation;
 import spreadsheet.Model.Expression.Terminal;
 import spreadsheet.Model.Parser.ExpressionParser;
+import spreadsheet.Model.Parser.ExpressionParser2;
 
 import java.util.*;
 
@@ -29,6 +30,8 @@ public class SpreadsheetController {
 
     private static final int ROWS = CellRepository.ROWS;
     private static final int COLS = CellRepository.COLUMNS;
+
+  private static final ExpressionParser2 parser = new ExpressionParser2();
 
     /* ---------------------------------------
        GET entire spreadsheet in row-major grid
@@ -89,7 +92,8 @@ public class SpreadsheetController {
             } else {
                 String exprStr = String.valueOf(exprObj);
                 try {
-                    Expression expr = ExpressionParser.convertExpression(exprStr);
+                    // Expression expr = ExpressionParser.convertExpression(exprStr);
+                    Expression expr = parser.convertExpression(exprStr);
                     comp.setExpression(expr);
                 } catch (Exception ex) {
                     return ResponseEntity.badRequest().body(Map.of("error", "Invalid expression: " + ex.getMessage()));
