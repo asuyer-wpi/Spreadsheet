@@ -108,24 +108,24 @@ public class CountATest {
 
   @Test
   public void sumWithEmptyCellReferences() {
-    // COUNTA(5, D12); Should count empty cell "D12"
+    // COUNTA(5, D12); Should not count empty cell "D12"
     Terminal n1 = new Terminal(new CellValue(5));
     CellReference c1 = new CellReference("D12");
     CountA s = new CountA(n1, c1);
     CellValue evaluated = s.evaluate();
     assertTrue(evaluated.isInteger());
-    assertEquals(2, evaluated.asDouble());
+    assertEquals(1, evaluated.asDouble());
   }
 
   @Test
   public void sumOverCellGroupWithEmptyCell() {
-    // COUNTA(5, A1:A10); should count empty cells in range A4:A10
+    // COUNTA(5, A1:A10); should not count empty cells in range A4:A10
     Terminal n1 = new Terminal(new CellValue(5));
     CellReference cg1 = new CellReference("A1:A10");
     CountA s = new CountA(n1, cg1);
     CellValue evaluated = s.evaluate();
     assertTrue(evaluated.isInteger());
-    assertEquals(11, evaluated.asDouble());
+    assertEquals(4, evaluated.asDouble());
   }
 
 }

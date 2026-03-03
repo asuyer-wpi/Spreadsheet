@@ -17,8 +17,11 @@ public class CountA extends AggregateOperation {
 
   @Override
   protected CellValue applyOperation(List<CellValue> operandValues) {
-    // Count all operands including empty ones
-    Integer count = operandValues.size();
+    // Count the number of non-empty operands
+    Integer count = operandValues.stream()
+        .filter(val -> !val.isEmpty())
+        .mapToInt(e -> 1)
+        .sum();
     return new CellValue(count);
   }
 
