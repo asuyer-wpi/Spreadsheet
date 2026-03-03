@@ -28,6 +28,23 @@ import spreadsheet.Model.Expression.*;
  */
 public class ExpressionParser {
 
+  private static NodeFactory nodeFactory;
+  static {
+    nodeFactory = new NodeFactory();
+
+    // Arithmetic operators
+    nodeFactory.addSymbol("+", (operands) -> new Addition(operands.get(0), operands.get(1)));
+    nodeFactory.addSymbol("-", (operands) -> new Subtraction(operands.get(0), operands.get(1)));
+    nodeFactory.addSymbol("*", (operands) -> new Multiplication(operands.get(0), operands.get(1)));
+    nodeFactory.addSymbol("/", (operands) -> new Division(operands.get(0), operands.get(1)));
+
+    // Aggregate operatos
+    nodeFactory.addSymbol("SUM", (operands) -> new Sum(operands.toArray(new Expression[0])));
+    nodeFactory.addSymbol("COUNT", (operands) -> new Count(operands.toArray(new Expression[0])));
+    nodeFactory.addSymbol("COUNTA", (operands) -> new CountA(operands.toArray(new Expression[0])));
+    nodeFactory.addSymbol("AVE", (operands) -> new Ave(operands.toArray(new Expression[0])));
+  }
+
     /**
      * The singular static public method that is used to convert a raw expression string to an Expression object
      *
@@ -303,7 +320,7 @@ public class ExpressionParser {
       String token = outputQueue.poll();
 
       if (isConstant(token)){
-        Expression node = createTerminal(token);
+        Expression node = nodeFactory.createTerminal(token);
         stack.push(node);
       } else if (isCellSymbol(token)){
         // Create cell reference Expression and push to stack
@@ -318,7 +335,7 @@ public class ExpressionParser {
           // the stack
           Expression right = stack.pop();
           Expression left = stack.pop();
-          operation = createArithmeticOperation(token, left, right);
+          operation = nodeFactory.createArithmetic(token, left, right);
           stack.push(operation);
         }
 
@@ -336,7 +353,7 @@ public class ExpressionParser {
           // Reverse operands to ensure correct order of operations
           Collections.reverse(operands);
 
-          operation = createAggregateOperation(token, operands);
+          operation = nodeFactory.createAggregate(token, operands);
           stack.push(operation);
         }
 
@@ -397,68 +414,6 @@ public class ExpressionParser {
         int row = Integer.parseInt(rowString);
         return row-1;
     }
-
-
-  /**
-   * Returns a new ArithmeticOperation that corresponds with the {@code symbol} with the 
-   * {@code left} and {@code right} operands.
-   *
-   * @param symbol The operation symbol
-   * @param left The left operand
-   * @param right The right operand
-   */
-  private static ArithmeticOperation createArithmeticOperation(String symbol,
-    Expression left, Expression right) {
-    if (symbol.equals("+")) {
-      return new Addition(left, right);
-    } else if (symbol.equals("-")) {
-      return new Subtraction(left, right);
-    } else if (symbol.equals("*")) {
-      return new Multiplication(left, right);
-    } else if (symbol.equals("/")) {
-      return new Division(left, right);
-    } else {
-      return null;
-    }
-  }
-
-  /**
-   * Returns a new Terminal with the value contained in {@code token}
-   *
-   * @param token The value of the terminal
-   */
-  private static Terminal createTerminal(String token) {
-    Object value;
-
-    // Try parsing as an Integer, then a Double, then revert back to String
-    try {
-      value = Integer.valueOf(token);
-    } catch (NumberFormatException eInt) {
-      try {
-        value = Double.valueOf(token);
-      } catch (NumberFormatException eDouble) {
-        value = token;
-      }
-    }
-
-    return new Terminal(new CellValue(value));
-  }
-
-  private static AggregateOperation createAggregateOperation(String symbol, List<Expression> operands) {
-    Expression[] operandArray = operands.toArray(new Expression[0]);
-
-    if (symbol.equals("SUM")) {
-      return new Sum(operandArray);
-    } else if (symbol.equals("COUNT")) {
-      return new Count(operandArray);
-    } else if (symbol.equals("COUNTA")) {
-      return new CountA(operandArray);
-    } else if (symbol.equals("AVE")) {
-      return new Ave(operandArray);
-    } else {
-      return null;
-    }
-  }
 }
 
 
