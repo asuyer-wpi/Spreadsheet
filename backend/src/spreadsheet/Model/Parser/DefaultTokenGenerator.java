@@ -31,31 +31,31 @@ public class DefaultTokenGenerator implements TokenGenerator {
     patterns = new ArrayList<>();
 
     // Open parenthesis followed by anything
-    patterns.add(new PatternTokenGeneratorPair("^(\\()(?=.+)", (s) -> new OpenParenthesisToken(s)));
+    addPattern("^(\\()(?=.+)", (s) -> new OpenParenthesisToken(s));
 
     // Closed parenthesis followed by anything
-    patterns.add(new PatternTokenGeneratorPair("^(\\))(?=.+)", (s) -> new CloseParenthesisToken(s)));
+    addPattern("^(\\))(?=.+)", (s) -> new CloseParenthesisToken(s));
 
     // Number (including decimals and negatives) followed by a non-numeric character
-    patterns.add(new PatternTokenGeneratorPair("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken(s)));
+    addPattern("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken(s));
 
     // One of +,*,/ followed by anything, or - followed by a non-numeric character
     // (since - followed by a numeral should match a negative number instead)
-    patterns.add(new PatternTokenGeneratorPair("^(?:([\\+\\*\\/])(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s)));
+    addPattern("^(?:([\\+\\*\\/])(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s));
 
     // Cell range (e.g., A1:B4) followed by a non-numeric character.
-    patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+:[A-Za-z]+\\d+)(?=[^0-9.])", (s) -> new CellReferenceToken(s)));
+    addPattern("^([A-Za-z]+\\d+:[A-Za-z]+\\d+)(?=[^0-9.])", (s) -> new CellReferenceToken(s));
 
     // Single cell reference (e.g., A2, AB44) followed by a non-numeric character
     // that is not ':' since that would indicate a cell group
-    patterns.add(new PatternTokenGeneratorPair("^([A-Za-z]+\\d+)(?=[^0-9.:])", (s) -> new CellReferenceToken(s)));
+    addPattern("^([A-Za-z]+\\d+)(?=[^0-9.:])", (s) -> new CellReferenceToken(s));
 
     // Identifier contains only letters and is followed by non-alphanumeric
     // character
-    patterns.add(new PatternTokenGeneratorPair("^([a-zA-Z]+)(?=[^a-zA-Z0-9])", (s) -> new IdentifierToken(s)));
+    addPattern("^([a-zA-Z]+)(?=[^a-zA-Z0-9])", (s) -> new IdentifierToken(s));
 
     // Comma followed by anything
-    patterns.add(new PatternTokenGeneratorPair("^(,)(?=.+)", (s) -> new SeparatorToken(s)));
+    addPattern("^(,)(?=.+)", (s) -> new SeparatorToken(s));
   }
 
   public DefaultTokenGenerator() {
@@ -110,6 +110,10 @@ public class DefaultTokenGenerator implements TokenGenerator {
   public void reset() {
     buffer = new StringBuilder();
     lastWasNumber = false;
+  }
+
+  private static void addPattern(String regex, Function<String, Token> generator) {
+    patterns.add(new PatternTokenGeneratorPair(regex, generator));
   }
 
 }
