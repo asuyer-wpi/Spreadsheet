@@ -17,7 +17,21 @@ public class EqualTo extends LogicalOperation {
 
   @Override
   protected boolean test(List<CellValue> operandValues) {
-    return operandValues.get(0).equals(operandValues.get(1));
+    CellValue left = operandValues.get(0);
+    CellValue right = operandValues.get(1);
+
+    // Comparing booleans: make sure boolean values are the same
+    if (left.isBoolean() && right.isBoolean()) {
+      return left.isTruthy() == right.isTruthy();
+    }
+
+    // Comparing numbers: make sure double values are the same
+    if (left.isInteger() || right.isInteger() || (left.isDouble() && right.isDouble())) {
+      return left.asDouble().equals(right.asDouble());
+    }
+
+    // Otherwise, not equal
+    return false;
   }
 
   @Override
