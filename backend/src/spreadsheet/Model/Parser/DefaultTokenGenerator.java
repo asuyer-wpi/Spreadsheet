@@ -40,9 +40,17 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // Number (including decimals and negatives) followed by a non-numeric character
     addPattern("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken(s));
 
-    // One of +,*,/,!,&&,|| followed by anything, or - followed by a non-numeric character
-    // (since - followed by a numeral should match a negative number instead)
-    addPattern("^(?:([\\+\\*\\/!]|&{2}|\\|{2})(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s));
+    // One of +,*,/,&&,|| followed by anything, or - followed by a non-numeric
+    // character (since - followed by a numeral should match a negative number
+    // instead)
+    addPattern("^(?:([\\+\\*\\/]|&{2}|\\|{2})(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s));
+
+    // One of >,<,! followed by anything except = (since that would match with >=
+    // or <= or !=)
+    addPattern("^([><!])(?=[^=])", (s) -> new OperatorToken(s));
+
+    // One of ==,!=,<,>,<=,>= followed by anything
+    addPattern("^(={2}|!=|>=|<=)(?=.+)", (s) -> new OperatorToken(s));
 
     // Cell range (e.g., A1:B4) followed by a non-numeric character.
     addPattern("^([A-Za-z]+\\d+:[A-Za-z]+\\d+)(?=[^0-9.])", (s) -> new CellReferenceToken(s));

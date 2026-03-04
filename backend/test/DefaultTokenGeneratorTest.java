@@ -372,4 +372,50 @@ public class DefaultTokenGeneratorTest {
     token = generator.feed(ETX);
     assertInstanceOf(OperatorToken.class, token);
   }
+
+  @Test
+  public void equalsOperator() {
+    assertNull(generator.feed('='));
+    assertNull(generator.feed('='));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+
+  @Test
+  public void notEqualsOperator() {
+    assertNull(generator.feed('!'));
+    assertNull(generator.feed('='));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+
+  @Test
+  public void greaterThanOrEqualToOperator() {
+    assertNull(generator.feed('>'));
+    assertNull(generator.feed('='));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+
+  @Test
+  public void lessThanOrEqualToOperator() {
+    assertNull(generator.feed('<'));
+    assertNull(generator.feed('='));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+
+  @Test
+  public void greaterThanOperator() {
+    assertNull(generator.feed('>'));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+
+  @Test
+  public void lessThanOperator() {
+    assertNull(generator.feed('<'));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
 }
