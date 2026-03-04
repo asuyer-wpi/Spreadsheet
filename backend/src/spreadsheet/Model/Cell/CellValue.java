@@ -32,6 +32,7 @@ public class CellValue {
     public boolean isDouble() { return value instanceof Double; }
     public boolean isInteger() { return value instanceof Integer; }
     public boolean isList() { return value instanceof List; }
+    public boolean isBoolean() { return value instanceof Boolean; }
 
     public boolean isTruthy() { 
       // If this is a boolean, return the boolean value
