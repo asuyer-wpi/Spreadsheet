@@ -20,4 +20,9 @@ public class And extends LogicalOperation {
     return operandValues.get(0).isTruthy() && operandValues.get(1).isTruthy();
   }
 
+  @Override
+  public String toString() {
+    return getOperands().get(0).toString() +  " && " + getOperands().get(1).toString();
+  }
+
 }

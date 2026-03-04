@@ -60,6 +60,8 @@ public class CellValue {
     }
 
     public String toString() {
-        return  (isEmpty()) ? "" : value.toString();
+        if (isEmpty()) return "";
+        if (isBoolean()) return value.toString().toUpperCase();
+        return value.toString();
     }
 }

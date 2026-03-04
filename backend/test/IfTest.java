@@ -75,7 +75,7 @@ public class IfTest {
     If i = new If(condition,
         new Terminal(new CellValue(100)),
         new Terminal(new CellValue(200)));
-    assertEquals("IF(false, 100, 200)", i.toString());
+    assertEquals("IF(FALSE, 100, 200)", i.toString());
   }
 
   @Test
