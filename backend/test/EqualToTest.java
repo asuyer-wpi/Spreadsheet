@@ -71,4 +71,14 @@ public class EqualToTest {
     assertTrue(evaluated.isTruthy());
   }
 
+  @Test
+  public void numberAndBoolean() {
+    EqualTo l = new EqualTo(
+        new Terminal(new CellValue(4)),
+        new Terminal(new CellValue(true)));
+    CellValue evaluated = l.evaluate();
+    assertTrue(evaluated.isBoolean());
+    assertTrue(evaluated.isTruthy());
+  }
+
 }

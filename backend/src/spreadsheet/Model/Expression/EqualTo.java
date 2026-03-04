@@ -21,7 +21,7 @@ public class EqualTo extends LogicalOperation {
     CellValue right = operandValues.get(1);
 
     // Comparing booleans: make sure boolean values are the same
-    if (left.isBoolean() && right.isBoolean()) {
+    if (left.isBoolean() || right.isBoolean()) {
       return left.isTruthy() == right.isTruthy();
     }
 

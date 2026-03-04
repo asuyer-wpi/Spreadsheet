@@ -42,10 +42,31 @@ public class NotEqualToTest {
   }
 
   @Test
-  public void orToString() {
+  public void notEqualToString() {
     NotEqualTo l = new NotEqualTo(
         new Terminal(new CellValue(3)),
         new Terminal(new CellValue(98)));
     assertEquals("3 != 98", l.toString());
+  }
+
+
+  @Test
+  public void equalIntAndDouble() {
+    NotEqualTo l = new NotEqualTo(
+        new Terminal(new CellValue(5)),
+        new Terminal(new CellValue(5.0)));
+    CellValue evaluated = l.evaluate();
+    assertTrue(evaluated.isBoolean());
+    assertFalse(evaluated.isTruthy());
+  }
+
+  @Test
+  public void equalDoubleAndDouble() {
+    NotEqualTo l = new NotEqualTo(
+        new Terminal(new CellValue(5.0)),
+        new Terminal(new CellValue(5.0)));
+    CellValue evaluated = l.evaluate();
+    assertTrue(evaluated.isBoolean());
+    assertFalse(evaluated.isTruthy());
   }
 }
