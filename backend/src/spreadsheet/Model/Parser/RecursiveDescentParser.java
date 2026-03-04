@@ -122,11 +122,12 @@ public class RecursiveDescentParser implements Parser {
 
   private Expression primary() {
     if (stream.peek() == null) {
-      // if (previous == null) {
-      //   // No tokens have been read; return null (empty expression)
-      //   return null;
-      // }
-      // throw new ParserException("Missing token after '" + previous.getLexeme() + "'");
+      return null;
+    }
+
+    if (checkSeparator()) {
+      // Finding a separator here is usually after an incomplete operator.
+      // e.g., SUMIF(2 <, ...
       return null;
     }
    
@@ -188,6 +189,14 @@ public class RecursiveDescentParser implements Parser {
     if (token == null)
       return false;
     return token.getLexeme().equals(lexeme);
+  }
+
+  /**
+   * Returns true if the token at the front of the stream is a separator.
+   */
+  private boolean checkSeparator() {
+    Token token = stream.peek();
+    return token != null && token instanceof SeparatorToken;
   }
 
   /**

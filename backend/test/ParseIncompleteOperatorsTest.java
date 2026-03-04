@@ -25,6 +25,7 @@ import spreadsheet.Model.Expression.If;
 import spreadsheet.Model.Expression.IncompleteNot;
 import spreadsheet.Model.Expression.IncompleteNotEqualTo;
 import spreadsheet.Model.Expression.IncompleteOr;
+import spreadsheet.Model.Expression.LessThan;
 import spreadsheet.Model.Expression.Terminal;
 import spreadsheet.Model.Parser.DefaultExpressionFactory;
 import spreadsheet.Model.Parser.DefaultTokenGenerator;
@@ -71,97 +72,70 @@ public class ParseIncompleteOperatorsTest {
     assertInstanceOf(Terminal.class, result.getOperands().get(0));
   }
 
-  // @Test
-  // public void twoNotEqualToThree() {
-  //   Expression result = parse("2 != 3");
-  //   assertNotNull(result);
-  //   assertInstanceOf(NotEqualTo.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertTrue(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void twoLessThanThree() {
-  //   Expression result = parse("2 < 3");
-  //   assertNotNull(result);
-  //   assertInstanceOf(LessThan.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertTrue(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void fiveGreaterThanOrEqualToA1() {
-  //   Expression result = parse("5 >= A1");
-  //   assertNotNull(result);
-  //   assertInstanceOf(GreaterThanOrEqualTo.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   assertInstanceOf(CellReference.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertFalse(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void tenLessThanOrEqualToA1() {
-  //   Expression result = parse("5 <= A1");
-  //   assertNotNull(result);
-  //   assertInstanceOf(LessThanOrEqualTo.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   assertInstanceOf(CellReference.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertTrue(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void trueOrFalse() {
-  //   Expression result = parse("TRUE || FALSE");
-  //   assertNotNull(result);
-  //   assertInstanceOf(Or.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertTrue(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void oneLessThanTwoAndTrue() {
-  //   // 1 < 2 && TRUE = (1 < 2) && TRUE
-  //   Expression result = parse("1 < 2 && TRUE");
-  //   assertNotNull(result);
-  //   assertInstanceOf(And.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(LessThan.class, result.getOperands().get(0));
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertTrue(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void ifThreeLessThanTwoThanA1ElseB2() {
-  //   Expression result = parse("IF(3 < 2, A1, B2)");
-  //   assertNotNull(result);
-  //   assertInstanceOf(If.class, result);
-  //   assertEquals(3, result.getOperands().size());
-  //   assertInstanceOf(LessThan.class, result.getOperands().get(0));
-  //   assertInstanceOf(CellReference.class, result.getOperands().get(1));
-  //   assertInstanceOf(CellReference.class, result.getOperands().get(2));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isDouble());
-  //   assertEquals(20, evaluated.asDouble());
-  // }
+  @Test
+  public void twoNotEqualToT() {
+    Expression result = parse("2 !=");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteNotEqualTo.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(Terminal.class, result.getOperands().get(0));
+  }
+
+  @Test
+  public void twoLessThan() {
+    Expression result = parse("2 < ");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteLessThan.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(Terminal.class, result.getOperands().get(0));
+  }
+
+  @Test
+  public void A1GreaterThanOrEqual() {
+    Expression result = parse("A1 >=");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteGreaterThanOrEqualTo.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(CellReference.class, result.getOperands().get(0));
+  }
+
+  @Test
+  public void tenLessThanOrEqual() {
+    Expression result = parse("10 <=");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteLessThanOrEqualTo.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(Terminal.class, result.getOperands().get(0));
+  }
+
+  @Test
+  public void trueOr() {
+    Expression result = parse("TRUE ||");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteOr.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(Terminal.class, result.getOperands().get(0));
+  }
+
+  @Test
+  public void oneLessThanTwoAnd() {
+    Expression result = parse("1 < 2 && ");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteAnd.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(LessThan.class, result.getOperands().get(0));
+  }
+
+  @Test
+  public void ifThreeLessThanThenA1ElseB2() {
+    // Incomplete expression as argument to function
+    Expression result = parse("IF(3 <, A1, B2)");
+    assertNotNull(result);
+    assertInstanceOf(If.class, result);
+    assertEquals(3, result.getOperands().size());
+    assertInstanceOf(IncompleteLessThan.class, result.getOperands().get(0));
+    assertInstanceOf(CellReference.class, result.getOperands().get(1));
+    assertInstanceOf(CellReference.class, result.getOperands().get(2));
+  }
 
 }
