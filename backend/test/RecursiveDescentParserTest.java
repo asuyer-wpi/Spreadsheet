@@ -244,14 +244,6 @@ public class RecursiveDescentParserTest {
   }
 
   @Test
-  public void missingSecondOperand() {
-    // 1 +
-    appendToken(new NumberToken("1"));
-    appendToken(new OperatorToken("+"));
-    assertEquals("Missing token after '+'", parseWithError());
-  }
-
-  @Test
   public void missingFirstOperand() {
     // + 2
     appendToken(new OperatorToken("+"));

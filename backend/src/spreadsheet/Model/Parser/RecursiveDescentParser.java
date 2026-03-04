@@ -122,11 +122,12 @@ public class RecursiveDescentParser implements Parser {
 
   private Expression primary() {
     if (stream.peek() == null) {
-      if (previous == null) {
-        // No tokens have been read; return null (empty expression)
-        return null;
-      }
-      throw new ParserException("Missing token after '" + previous.getLexeme() + "'");
+      // if (previous == null) {
+      //   // No tokens have been read; return null (empty expression)
+      //   return null;
+      // }
+      // throw new ParserException("Missing token after '" + previous.getLexeme() + "'");
+      return null;
     }
    
     if (match("TRUE", "FALSE") || matchNumber() || matchCellReference()) {

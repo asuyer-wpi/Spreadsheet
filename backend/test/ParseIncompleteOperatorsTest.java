@@ -14,17 +14,17 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import spreadsheet.Model.CellRepository;
 import spreadsheet.Model.Cell.Cell;
 import spreadsheet.Model.Cell.CellValue;
-import spreadsheet.Model.Expression.And;
+import spreadsheet.Model.Expression.IncompleteAnd;
 import spreadsheet.Model.Expression.CellReference;
-import spreadsheet.Model.Expression.EqualTo;
+import spreadsheet.Model.Expression.IncompleteEqualTo;
 import spreadsheet.Model.Expression.Expression;
-import spreadsheet.Model.Expression.GreaterThanOrEqualTo;
-import spreadsheet.Model.Expression.LessThan;
-import spreadsheet.Model.Expression.LessThanOrEqualTo;
+import spreadsheet.Model.Expression.IncompleteGreaterThanOrEqualTo;
+import spreadsheet.Model.Expression.IncompleteLessThan;
+import spreadsheet.Model.Expression.IncompleteLessThanOrEqualTo;
 import spreadsheet.Model.Expression.If;
-import spreadsheet.Model.Expression.Not;
-import spreadsheet.Model.Expression.NotEqualTo;
-import spreadsheet.Model.Expression.Or;
+import spreadsheet.Model.Expression.IncompleteNot;
+import spreadsheet.Model.Expression.IncompleteNotEqualTo;
+import spreadsheet.Model.Expression.IncompleteOr;
 import spreadsheet.Model.Expression.Terminal;
 import spreadsheet.Model.Parser.DefaultExpressionFactory;
 import spreadsheet.Model.Parser.DefaultTokenGenerator;
@@ -55,31 +55,22 @@ public class ParseIncompleteOperatorsTest {
     return assertDoesNotThrow(() -> parser.convertExpression(raw));
   }
 
-  // @Test
-  // public void not() {
-  //   Expression result = parse("!");
-  //   assertNotNull(result);
-  //   assertInstanceOf(IncompleteNot.class, result);
-  //   assertEquals(1, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertFalse(evaluated.isTruthy());
-  // }
-  //
-  // @Test
-  // public void twoEquals() {
-  //   Expression result = parse("2 == ");
-  //   assertNotNull(result);
-  //   assertInstanceOf(EqualTo.class, result);
-  //   assertEquals(2, result.getOperands().size());
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(0));
-  //   assertInstanceOf(Terminal.class, result.getOperands().get(1));
-  //   CellValue evaluated = result.evaluate();
-  //   assertTrue(evaluated.isBoolean());
-  //   assertFalse(evaluated.isTruthy());
-  // }
-  //
+  @Test
+  public void not() {
+    Expression result = parse("!");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteNot.class, result);
+  }
+
+  @Test
+  public void twoEquals() {
+    Expression result = parse("2 == ");
+    assertNotNull(result);
+    assertInstanceOf(IncompleteEqualTo.class, result);
+    assertEquals(1, result.getOperands().size());
+    assertInstanceOf(Terminal.class, result.getOperands().get(0));
+  }
+
   // @Test
   // public void twoNotEqualToThree() {
   //   Expression result = parse("2 != 3");
