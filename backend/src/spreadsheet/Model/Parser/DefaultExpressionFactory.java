@@ -109,16 +109,12 @@ public class DefaultExpressionFactory implements ExpressionFactory {
         throw new ParserException("Unknown operator token: " + token.getLexeme());
       }
 
-      // Remove nulls from the operands array
-      operands = Arrays.stream(operands)
-          .filter(op -> op != null)
-          .toArray(Expression[]::new);
-
-      // TODO: surround in try/catch with IndexOutOfBounds. If error, operator token
-      // expected n arguments
-
-      // Apply the creator function
-      return creator.apply(operands);
+      try {
+        // Apply the creator function
+        return creator.apply(operands);
+      } catch (IndexOutOfBoundsException e) {
+        throw new ParserException("Operator '" + token.getLexeme() + "' got wrong number of arguments");
+      }
     } else {
       // Non-composite token
       return null;

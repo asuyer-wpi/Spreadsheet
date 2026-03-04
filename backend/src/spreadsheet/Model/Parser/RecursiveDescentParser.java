@@ -7,11 +7,14 @@ package spreadsheet.Model.Parser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.IdentifierToken;
 import spreadsheet.Model.Parser.Tokens.NumberToken;
+import spreadsheet.Model.Parser.Tokens.OperatorToken;
 import spreadsheet.Model.Parser.Tokens.SeparatorToken;
 
 /**
@@ -56,7 +59,12 @@ public class RecursiveDescentParser implements Parser {
     while (match("&&", "||")) {
       Token operator = previous;
       Expression right = equality();
-      expr = factory.createComposite(operator, new Expression[] { expr, right });
+      if (right == null) {
+        // Incomplete expression
+        expr = factory.createComposite(operator, new Expression[] { expr });
+      } else {
+        expr = factory.createComposite(operator, new Expression[] { expr, right });
+      }
     }
 
     return expr;
@@ -68,7 +76,12 @@ public class RecursiveDescentParser implements Parser {
     while (match("!=", "==")) {
       Token operator = previous;
       Expression right = comparison();
-      expr = factory.createComposite(operator, new Expression[] { expr, right });
+      if (right == null) {
+        // Incomplete expression
+        expr = factory.createComposite(operator, new Expression[] { expr });
+      } else {
+        expr = factory.createComposite(operator, new Expression[] { expr, right });
+      }
     }
 
     return expr;
@@ -80,7 +93,12 @@ public class RecursiveDescentParser implements Parser {
     while (match(">", "<", ">=", "<=")) {
       Token operator = previous;
       Expression right = term();
-      expr = factory.createComposite(operator, new Expression[] { expr, right });
+      if (right == null) {
+        // Incomplete expression
+        expr = factory.createComposite(operator, new Expression[] { expr });
+      } else {
+        expr = factory.createComposite(operator, new Expression[] { expr, right });
+      }
     }
 
     return expr;
@@ -92,6 +110,9 @@ public class RecursiveDescentParser implements Parser {
     while (match("+", "-")) {
       Token operator = previous;
       Expression right = factor();
+      if (right == null) {
+        throw new ParserException("Expected token after '" + operator.getLexeme() + "'");
+      }
       expr = factory.createComposite(operator, new Expression[] { expr, right });
     }
 
@@ -104,6 +125,9 @@ public class RecursiveDescentParser implements Parser {
     while (match("*", "/")) {
       Token operator = previous;
       Expression right = unary();
+      if (right == null) {
+        throw new ParserException("Expected token after '" + operator.getLexeme() + "'");
+      }
       expr = factory.createComposite(operator, new Expression[] { expr, right });
     }
 
@@ -114,7 +138,13 @@ public class RecursiveDescentParser implements Parser {
     if (match("--", "++", "!")) {
       Token operator = previous;
       Expression operand = unary();
-      return factory.createComposite(operator, new Expression[] { operand });
+      if (operand == null && !operator.getLexeme().equals("!")) {
+        throw new ParserException("Expected token after '" + operator.getLexeme() + "'");
+      } else if (operand == null && operator.getLexeme().equals("!")) {
+        return factory.createComposite(operator, new Expression[0] );
+      } else {
+        return factory.createComposite(operator, new Expression[] { operand });
+      }
     }
 
     return primary();
@@ -125,12 +155,6 @@ public class RecursiveDescentParser implements Parser {
       return null;
     }
 
-    if (checkSeparator()) {
-      // Finding a separator here is usually after an incomplete operator.
-      // e.g., SUMIF(2 <, ...
-      return null;
-    }
-   
     if (match("TRUE", "FALSE") || matchNumber() || matchCellReference()) {
       return factory.createLeaf(previous);
     }
@@ -145,7 +169,11 @@ public class RecursiveDescentParser implements Parser {
       return expr;
     }
 
-    throw new ParserException("Unexpected token: '" + stream.peek().getLexeme() + "'");
+    if (matchOperator()) {
+      throw new ParserException("Unexpected token: '" + previous.getLexeme() +  "'");
+    }
+
+    return null;
   }
 
   private Expression functionCall() {
@@ -245,6 +273,15 @@ public class RecursiveDescentParser implements Parser {
     return false;
   }
 
+  private boolean matchOperator() {
+    Token token = stream.peek();
+    if (token != null && token instanceof OperatorToken) {
+      previous = stream.pop();
+      return true;
+    }
+    return false;
+  }
+
   /**
    * Consumes the token at the front of the stream the matches the {@code lexeme}.
    * If it doesn't match, throws a {@code ParserException} with
@@ -255,6 +292,18 @@ public class RecursiveDescentParser implements Parser {
     if (previous == null || !previous.getLexeme().equals(lexeme)) {
       throw new ParserException(errorMessage);
     }
+  }
+
+
+  private Expression notNullOrError(Expression expr) {
+    if (expr == null) {
+      if (previous == null) {
+        // Empty stream: allow
+        return null;
+      }
+      throw new ParserException("Missing token");
+    }
+    return expr;
   }
 
 }
