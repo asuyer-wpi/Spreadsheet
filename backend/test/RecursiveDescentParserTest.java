@@ -259,4 +259,15 @@ public class RecursiveDescentParserTest {
     assertEquals("Expected '(' after token: 'SUM'", parseWithError());
   }
 
+  @Test
+  public void ifWithWrongNumberOfArgs() {
+    appendToken(new IdentifierToken("IF"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new BooleanToken("TRUE"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("2"));
+    appendToken(new CloseParenthesisToken(")"));
+    assertEquals("Operator 'IF' got wrong number of arguments", parseWithError());
+  }
+
 }
