@@ -47,7 +47,19 @@ public class RecursiveDescentParser implements Parser {
   // Grammar rule functions
 
   private Expression expression() {
-    return equality();
+    return logical();
+  }
+
+  private Expression logical() {
+    Expression expr = equality();
+
+    while (match("&&", "||")) {
+      Token operator = previous;
+      Expression right = equality();
+      expr = factory.createComposite(operator, new Expression[] { expr, right });
+    }
+
+    return expr;
   }
 
   private Expression equality() {
