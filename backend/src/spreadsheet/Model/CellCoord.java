@@ -81,4 +81,16 @@ public class CellCoord {
         return Integer.parseInt(ref.substring(i)) - 1;
     }
 
+    @Override
+    public String toString() {
+        // Convert column number to letters
+        int c = col;
+        StringBuilder colStr = new StringBuilder();
+        do {
+            colStr.insert(0, (char) ('A' + (c % 26)));
+            c = c / 26 - 1;
+        } while (c >= 0);
+        // Convert row number to 1-based
+        return colStr.toString() + (row + 1);
+    }
 }

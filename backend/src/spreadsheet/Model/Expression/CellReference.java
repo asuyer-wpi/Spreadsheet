@@ -84,4 +84,9 @@ public class CellReference implements Expression {
   public String toString() {
     return range;
   }
+
+  public List<CellCoord> getReferenced() {
+    return referenced;
+  }
+
 }
