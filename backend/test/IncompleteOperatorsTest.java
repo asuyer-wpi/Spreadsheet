@@ -157,4 +157,64 @@ public class IncompleteOperatorsTest {
         new Terminal(new CellValue(false))));
   }
 
+  @Test
+  public void incompleteEqualToError() {
+    // 5 ==
+    IncompleteEqualTo i = new IncompleteEqualTo(new Terminal(new CellValue(5)));
+    assertThrows(RuntimeException.class, () -> i.complete());
+    assertThrows(RuntimeException.class, () -> i.complete(
+        new Terminal(new CellValue(5)),
+        new Terminal(new CellValue(6))));
+  }
+
+  @Test
+  public void incompleteNotEqualToError() {
+    // 5 !=
+    IncompleteNotEqualTo i = new IncompleteNotEqualTo(new Terminal(new CellValue(5)));
+    assertThrows(RuntimeException.class, () -> i.complete());
+    assertThrows(RuntimeException.class, () -> i.complete(
+        new Terminal(new CellValue(5)),
+        new Terminal(new CellValue(6))));
+  }
+
+  @Test
+  public void incompleteLessThanError() {
+    // 5 <
+    IncompleteLessThan i = new IncompleteLessThan(new Terminal(new CellValue(5)));
+    assertThrows(RuntimeException.class, () -> i.complete());
+    assertThrows(RuntimeException.class, () -> i.complete(
+        new Terminal(new CellValue(4)),
+        new Terminal(new CellValue(6))));
+  }
+
+  @Test
+  public void incompleteGreaterThanError() {
+    // 5 >
+    IncompleteGreaterThan i = new IncompleteGreaterThan(new Terminal(new CellValue(5)));
+    assertThrows(RuntimeException.class, () -> i.complete());
+    assertThrows(RuntimeException.class, () -> i.complete(
+        new Terminal(new CellValue(4)),
+        new Terminal(new CellValue(6))));
+  }
+
+  @Test
+  public void incompleteLessThanOrEqualToError() {
+    // 5 <=
+    IncompleteLessThanOrEqualTo i = new IncompleteLessThanOrEqualTo(new Terminal(new CellValue(5)));
+    assertThrows(RuntimeException.class, () -> i.complete());
+    assertThrows(RuntimeException.class, () -> i.complete(
+        new Terminal(new CellValue(4)),
+        new Terminal(new CellValue(6))));
+  }
+
+  @Test
+  public void incompleteGreaterThanOrEqualToError() {
+    // 5 >=
+    IncompleteGreaterThanOrEqualTo i = new IncompleteGreaterThanOrEqualTo(new Terminal(new CellValue(5)));
+    assertThrows(RuntimeException.class, () -> i.complete());
+    assertThrows(RuntimeException.class, () -> i.complete(
+        new Terminal(new CellValue(4)),
+        new Terminal(new CellValue(6))));
+  }
+
 }
