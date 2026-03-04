@@ -11,6 +11,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import spreadsheet.Model.Parser.Tokens.BooleanToken;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
 import spreadsheet.Model.Parser.Tokens.IdentifierToken;
@@ -39,9 +40,9 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // Number (including decimals and negatives) followed by a non-numeric character
     addPattern("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken(s));
 
-    // One of +,*,/ followed by anything, or - followed by a non-numeric character
+    // One of +,*,/,!,&&,|| followed by anything, or - followed by a non-numeric character
     // (since - followed by a numeral should match a negative number instead)
-    addPattern("^(?:([\\+\\*\\/])(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s));
+    addPattern("^(?:([\\+\\*\\/!]|&{2}|\\|{2})(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s));
 
     // Cell range (e.g., A1:B4) followed by a non-numeric character.
     addPattern("^([A-Za-z]+\\d+:[A-Za-z]+\\d+)(?=[^0-9.])", (s) -> new CellReferenceToken(s));
@@ -49,6 +50,9 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // Single cell reference (e.g., A2, AB44) followed by a non-numeric character
     // that is not ':' since that would indicate a cell group
     addPattern("^([A-Za-z]+\\d+)(?=[^0-9.:])", (s) -> new CellReferenceToken(s));
+
+    // Boolean: TRUE or FALSE followed by a non-alphanumeric character
+    addPattern("^(TRUE|FALSE)(?=[^a-zA-Z0-9])", (s) -> new BooleanToken(s));
 
     // Identifier contains only letters and is followed by non-alphanumeric
     // character

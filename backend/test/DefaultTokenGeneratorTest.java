@@ -309,5 +309,67 @@ public class DefaultTokenGeneratorTest {
     token = generator.feed(ETX);
     assertTrue(token instanceof OpenParenthesisToken);
   }
+
+
+  @Test
+  public void trueToken() {
+    assertNull(generator.feed('T'));
+    assertNull(generator.feed('R'));
+    assertNull(generator.feed('U'));
+    assertNull(generator.feed('E'));
+    token = generator.feed(ETX);
+    assertInstanceOf(BooleanToken.class, token);
+  }
+
+  @Test
+  public void falseToken() {
+    assertNull(generator.feed('F'));
+    assertNull(generator.feed('A'));
+    assertNull(generator.feed('L'));
+    assertNull(generator.feed('S'));
+    assertNull(generator.feed('E'));
+    token = generator.feed(ETX);
+    assertInstanceOf(BooleanToken.class, token);
+  }
+
+  @Test
+  public void ifTrue() {
+    // IF(TRUE,
+    assertNull(generator.feed('I'));
+    assertNull(generator.feed('F'));
+    token = generator.feed('(');
+    assertInstanceOf(IdentifierToken.class, token);
+    token = generator.feed('T');
+    assertInstanceOf(OpenParenthesisToken.class, token);
+    assertNull(generator.feed('R'));
+    assertNull(generator.feed('U'));
+    assertNull(generator.feed('E'));
+    token = generator.feed(',');
+    assertInstanceOf(BooleanToken.class, token);
+    token = generator.feed(ETX);
+    assertInstanceOf(SeparatorToken.class, token);
+  }
   
+  @Test
+  public void notOperator() {
+    assertNull(generator.feed('!'));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+  
+  @Test
+  public void andOperator() {
+    assertNull(generator.feed('&'));
+    assertNull(generator.feed('&'));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
+  
+  @Test
+  public void orOperator() {
+    assertNull(generator.feed('|'));
+    assertNull(generator.feed('|'));
+    token = generator.feed(ETX);
+    assertInstanceOf(OperatorToken.class, token);
+  }
 }
