@@ -28,4 +28,9 @@ public class CountIf extends ConditionalOperation {
     return count.evaluate();
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("COUNTIF");
+  }
+
 }

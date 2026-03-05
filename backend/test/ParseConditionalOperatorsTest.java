@@ -75,6 +75,14 @@ public class ParseConditionalOperatorsTest {
   }
 
   @Test
+  public void sumIfLessThanZero() {
+    Expression result = parse("SUMIF(0 >=, B1:B3)");
+    assertNotNull(result);
+    assertInstanceOf(SumIf.class, result);
+    assertEquals(2, result.getOperands().size());
+  }
+
+  @Test
   public void countIfLessThanFive() {
     Expression result = parse("COUNTIF(5 >=, 1, 2, A1, 9)");
     assertNotNull(result);

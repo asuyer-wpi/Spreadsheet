@@ -45,4 +45,14 @@ public abstract class ConditionalOperation extends Operation {
    */
   protected abstract CellValue applyOperation(IncompleteOperation condition, List<Expression> operands);
 
+  /**
+   * Returns a string representation of this operation using {@code symbol} as the
+   * identifier for this operation.
+   */
+  protected String toStringWithSymbol(String symbol) {
+    List<Expression> operands = getOperands();
+    List<String> operandStrings = operands.stream().map(op -> op.toString()).toList();
+    String operandList = String.join(", ", operandStrings);
+    return symbol + "(" + operandList + ")";
+  }
 }

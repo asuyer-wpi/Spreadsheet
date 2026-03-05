@@ -28,4 +28,9 @@ public class SumIf extends ConditionalOperation {
     return sum.evaluate();
   }
 
+  @Override
+  public String toString() {
+    return toStringWithSymbol("SUMIF");
+  }
+
 }

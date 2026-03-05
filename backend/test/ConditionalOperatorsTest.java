@@ -15,6 +15,7 @@ import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.IncompleteEqualTo;
 import spreadsheet.Model.Expression.IncompleteGreaterThanOrEqualTo;
 import spreadsheet.Model.Expression.IncompleteLessThan;
+import spreadsheet.Model.Expression.IncompleteLessThanOrEqualTo;
 import spreadsheet.Model.Expression.IncompleteOr;
 import spreadsheet.Model.Expression.SumIf;
 import spreadsheet.Model.Expression.CountIf;
@@ -79,6 +80,17 @@ public class ConditionalOperatorsTest {
   }
 
   @Test
+  public void sumIfGreaterThanZero() {
+    // SUMIF(0 <=, B1:B3) = SUM(B1, B2)
+    SumIf c = new SumIf(
+        new IncompleteLessThanOrEqualTo(new Terminal(new CellValue(0))),
+        new CellReference("B1:B3"));
+    CellValue evaluated = c.evaluate();
+    assertTrue(evaluated.isDouble());
+    assertEquals(2 + 3, evaluated.asDouble());
+  }
+
+  @Test
   public void countIfEqualsOne() {
     // COUNTIF(1 =, A1:B2, 1, 2) = COUNT(A1, A2, 1)
     CountIf c = new CountIf(
@@ -129,6 +141,24 @@ public class ConditionalOperatorsTest {
     CellValue evaluated = c.evaluate();
     assertTrue(evaluated.isInteger());
     assertEquals(2, evaluated.asDouble());
+  }
+
+  @Test
+  public void sumIfToString() {
+    // SUMIF(0 <=, B1:B3)
+    SumIf c = new SumIf(
+        new IncompleteLessThanOrEqualTo(new Terminal(new CellValue(0))),
+        new CellReference("B1:B3"));
+    assertEquals("SUMIF(0 <=, B1:B3)", c.toString());
+  }
+
+  @Test
+  public void countIfToString() {
+    // COUNTIF(0 <=, B1:B3)
+    CountIf c = new CountIf(
+        new IncompleteLessThanOrEqualTo(new Terminal(new CellValue(0))),
+        new CellReference("B1:B3"));
+    assertEquals("COUNTIF(0 <=, B1:B3)", c.toString());
   }
 
 }
