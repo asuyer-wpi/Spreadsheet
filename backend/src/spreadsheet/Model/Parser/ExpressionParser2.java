@@ -41,9 +41,10 @@ public class ExpressionParser2 {
    */
   public ExpressionParser2() {
     this.lexer = new MaximalMunchLexer(new DefaultTokenGenerator());
-    this.parser = new ShuntingYardParser(
-        new DefaultTokenProperties(),
-        new DefaultExpressionFactory());
+    // this.parser = new ShuntingYardParser(
+    //     new DefaultTokenProperties(),
+    //     new DefaultExpressionFactory());
+    this.parser = new RecursiveDescentParser(new DefaultExpressionFactory());
   }
 
   /**

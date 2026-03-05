@@ -187,4 +187,18 @@ public class ParseLogicalOperatorsTest {
     assertEquals(20, evaluated.asDouble());
   }
 
+  @Test
+  public void ifA1EqualsTwoThenFiveElseTen() {
+    Expression result = parse("IF(A1 == 2, 5, 10)");
+    assertNotNull(result);
+    assertInstanceOf(If.class, result);
+    assertEquals(3, result.getOperands().size());
+    assertInstanceOf(EqualTo.class, result.getOperands().get(0));
+    assertInstanceOf(Terminal.class, result.getOperands().get(1));
+    assertInstanceOf(Terminal.class, result.getOperands().get(2));
+    CellValue evaluated = result.evaluate();
+    assertTrue(evaluated.isDouble());
+    assertEquals(10, evaluated.asDouble());
+  }
+
 }
