@@ -20,6 +20,7 @@ import spreadsheet.Model.Expression.Decrement;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Expression.Increment;
+import spreadsheet.Model.Expression.Neg;
 import spreadsheet.Model.Expression.Operation;
 import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Expression.Sum;
@@ -276,6 +277,56 @@ public class RecursiveDescentParserTest {
     Expression op = result.getOperands().get(0);
     assertInstanceOf(Count.class, op);
     assertEquals(4, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void negToken() {
+    appendToken(new IdentifierToken("NEG"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("15"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Neg.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(-15, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void negOfArithemtic() {
+    // NEG(15 + 25)
+    appendToken(new IdentifierToken("NEG"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("15"));
+    appendToken(new OperatorToken("+"));
+    appendToken(new NumberToken("25"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Neg.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Addition.class, op);
+    assertInstanceOf(Terminal.class, op.getOperands().get(0));
+    assertInstanceOf(Terminal.class, op.getOperands().get(1));
+    assertEquals(-40, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void doubleNegToken() {
+    // NEG(NEG(15))
+    appendToken(new IdentifierToken("NEG"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new IdentifierToken("NEG"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("15"));
+    appendToken(new CloseParenthesisToken(")"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Neg.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Neg.class, op);
+    op = op.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(15, result.evaluate().asDouble());
   }
 
   // TODO: Once implemented, try parsing unary operators
