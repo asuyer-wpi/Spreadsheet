@@ -13,6 +13,7 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import java.util.List;
 
+import spreadsheet.Model.Expression.Abs;
 import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.Count;
@@ -20,6 +21,7 @@ import spreadsheet.Model.Expression.Decrement;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Expression.Increment;
+import spreadsheet.Model.Expression.Multiplication;
 import spreadsheet.Model.Expression.Neg;
 import spreadsheet.Model.Expression.Operation;
 import spreadsheet.Model.Expression.Subtraction;
@@ -329,7 +331,49 @@ public class RecursiveDescentParserTest {
     assertEquals(15, result.evaluate().asDouble());
   }
 
-  // TODO: Once implemented, try parsing unary operators
+  @Test
+  public void absOfPositive() {
+    appendToken(new IdentifierToken("ABS"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("15"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Abs.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(15, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void absOfNegative() {
+    appendToken(new IdentifierToken("ABS"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("-15"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Abs.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(15, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void absOfArithemtic() {
+    // ABS(2 * -4)
+    appendToken(new IdentifierToken("ABS"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("2"));
+    appendToken(new OperatorToken("*"));
+    appendToken(new NumberToken("-4"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Abs.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Multiplication.class, op);
+    assertInstanceOf(Terminal.class, op.getOperands().get(0));
+    assertInstanceOf(Terminal.class, op.getOperands().get(1));
+    assertEquals(8, result.evaluate().asDouble());
+  }
 
   // TODO: Once implemented try parsing boolean expressions
 
