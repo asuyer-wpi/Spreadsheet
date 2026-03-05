@@ -15,6 +15,8 @@ import java.util.List;
 
 import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.CellReference;
+import spreadsheet.Model.Expression.Count;
+import spreadsheet.Model.Expression.Decrement;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Expression.Increment;
@@ -215,6 +217,66 @@ public class RecursiveDescentParserTest {
     assertEquals(17, result.evaluate().asDouble());
   }
 
+  @Test
+  public void decrementToken() {
+    appendToken(new OperatorToken("--"));
+    appendToken(new NumberToken("15"));
+    Expression result = parse();
+    assertInstanceOf(Decrement.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(14, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void doubleDecrementToken() {
+    appendToken(new OperatorToken("--"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new OperatorToken("--"));
+    appendToken(new NumberToken("15"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Decrement.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Decrement.class, op);
+    op = op.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(13, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void incrementDecrement() {
+    appendToken(new OperatorToken("++"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new OperatorToken("--"));
+    appendToken(new NumberToken("15"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Increment.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Decrement.class, op);
+    op = op.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(15, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void incrementAnAggregate() {
+    appendToken(new OperatorToken("++"));
+    appendToken(new IdentifierToken("COUNT"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("15"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("20"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("25"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Increment.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Count.class, op);
+    assertEquals(4, result.evaluate().asDouble());
+  }
 
   // TODO: Once implemented, try parsing unary operators
 
