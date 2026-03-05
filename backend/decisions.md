@@ -285,7 +285,7 @@ a time to a `TokenGenerator` object. The `TokenGenerator` object returns tokens 
 are created, and the `MaximalMunchLexer` accumulates these tokens in a stream. The
 interaction between the `MaximalMunchLexer` and the `TokenGenerator` is illustrated below.
 
-![Maximal-munch-class-diagram](./images/parser/Maximal-munch-class-diagram.png)
+![Maximal-munch-illustration](./images/parser/Maximal-munch-illustration.png)
 
 `TokenGenerator` is an interface, which means concrete implementations can support certain
 token types. If you want to support new tokens, then you need only modify the concrete
@@ -314,7 +314,7 @@ provide a simplified explanation here.
 The first step in creating a recursive descent parser is defining a grammar for the
 language being parsed (in our case, spreadsheet expressions). The grammar has to be
 defined in a way that is **unambiguous** as to avoid infinite recursion. The grammar which
-I used is show below:
+I used is shown below:
 
 ```bnf
 expression     -> logical ;
@@ -352,6 +352,5 @@ entire `Expression` hierarchy, which means new `Expression` node types can be cr
 without touching the `RecursiveDescentParser`. I provide a `DefaultTokenFactory`
 implementation which supports all the expression node types required for this project.
 
-![Recursive-descent-class-diagra]([./images/parser/Recursive-descent-class-diagra.png)
-
+![Recursive-descent-class-diagram](./images/parser/Recursive-descent-class-diagra.png)
 
