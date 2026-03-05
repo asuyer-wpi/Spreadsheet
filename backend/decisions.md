@@ -3,6 +3,10 @@
 Andrew Suyer.
 Spreadsheet Application.
 
+> [!TIP]
+> This document contains images and is best viewed within a markdown reader, such as that
+> on [GitHub](https://github.com/WPI-CS4233-2026C/termproject-asuyer-wpi/blob/milestone3/backend/decisions.md).
+
 ## Expressions (milestone 1)
 
 Expressions are represented as a tree structure using the **composite** pattern. The
@@ -201,7 +205,7 @@ The `ExpressionParser` class has been refactored with the following goals in min
 - Easily support different parsing strategies (shunting yard, recursive descent, etc.)
 - Easily extensible with new operators / token types
 
-> [!NOTE] Testing with the new parser
+> [!NOTE] 
 > To avoid conflicts with the original parser, the new parser is named
 > `ExpressionParser2`. For grading purposes, if you want to use the new parser, replace
 > all instances of `ExpressionParser.convertExpression()` with
@@ -219,14 +223,14 @@ The lexer converts this string into a list of tokens. Note that multi-character 
 are grouped together into a single token. The parser then takes this token stream and
 builds an `Expression` tree. See the image below.
 
-![[./images/parser/High-level-steps.png]]
+![High-level-steps](./images/parser/High-level-steps.png)
 
 The lexing and parsing operations are represented with two interfaces: `Lexer` and
 `Parser`. The `ExpressionParser` follows the **program to an interface** design principle
 and assumes nothing about the details of these steps. The class diagram below illustrates
 the high-level design contianing these interfaces.
 
-![[./images/parser/High-level-class-diagram.png]]
+![High-level-class-diagram](./images/parser/High-level-class-diagram.png)
 
 The following sections discuss the specific `Lexer` and `Parser` implementations that I
 created.
@@ -281,14 +285,14 @@ a time to a `TokenGenerator` object. The `TokenGenerator` object returns tokens 
 are created, and the `MaximalMunchLexer` accumulates these tokens in a stream. The
 interaction between the `MaximalMunchLexer` and the `TokenGenerator` is illustrated below.
 
-![[./images/parser/Maximal-munch-class-diagram.png]]
+![Maximal-munch-class-diagram](./images/parser/Maximal-munch-class-diagram.png)
 
 `TokenGenerator` is an interface, which means concrete implementations can support certain
 token types. If you want to support new tokens, then you need only modify the concrete
 class without touching the `MaximalMunchLexer`. I provide a `DefaultTokenGenerator`
 implementation which supports all the token types required for this project.
 
-![[./images/parser/Maximal-munch-class-diagram.png]]
+![Maximal-munch-class-diagram](./images/parser/Maximal-munch-class-diagram.png)
 
 ### Parser implementation
 
@@ -348,6 +352,6 @@ entire `Expression` hierarchy, which means new `Expression` node types can be cr
 without touching the `RecursiveDescentParser`. I provide a `DefaultTokenFactory`
 implementation which supports all the expression node types required for this project.
 
-!![[./images/parser/Recursive-descent-class-diagra.png]]
+![Recursive-descent-class-diagra]([./images/parser/Recursive-descent-class-diagra.png)
 
 
