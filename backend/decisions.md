@@ -109,3 +109,83 @@ SUM(A1, A2, A3, B1, B2, B3, C1, C2, C3)
 from the perspective of concrete `AggregateOperation`'s. This means they do not have to
 worry at all about cell groups and instead treat everything like a single cell reference.
 
+## Unary operators (milestone 3)
+
+#todo
+
+
+## Cell Observers and automatic updates (milestone 3)
+
+In order to make cells update their value when dependent cells change, the **observer**
+pattern was employed.
+
+Two interfaces where created: `CellSubject` and `CellObserver`, each defining the standard
+methods that are used with the observer pattern. Since cells depend on other cells, the
+`Cell` class implements *both* of these interfaces (i.e., cells are both the subject and
+the observer).
+
+A minor modification was made to the `Cell` class to support these methods: it now
+maintains a list of "observer" cells which depend on this cell. When the
+`notifyObservers()` method is called on a cell, it iterates over this list and calls
+`update()` on each of the observers. In the `update()` method, the cell re-evaluates its
+expression and updates its value accordingly, then calls `notifyObservers()` to update
+cells that depend on it. This last call to `notifyObservers()` is important as it enables
+long chains of dependencies (e.g., `A1 -> B3 -> C2 -> ...`). The code block below shows
+the relevant additions to the `Cell` class:
+
+```java
+public class Cell implements CellSubject, CellObserver {
+    // ...
+
+    /**
+     * List of cells that depend on (i.e., reference) this cell
+     */
+    private List<Cell> observers;
+
+    // ...
+
+    @Override
+    public void notifyObservers() {
+        // Call update on all observers
+        observers.stream().forEach(Cell::update);
+    }
+
+    // ...
+
+    @Override
+    public void update() {
+        // Re-evaluate and notify observers of the update
+        this.value = expression.evaluate();
+        notifyObservers();
+    }
+}
+```
+
+Although the `Cell` implements these subject/observer methods, it does not actually manage
+its own dependencies when its expression gets updated. Instead, that is handled by the
+`CellUpdateRequest` object, which is discussed in the next section.
+
+## Spreadsheet requests (milestone 3)
+
+To help decouple the `SpreadsheetController` class from the cell related classes, I
+employed the **command** pattern to encapsulate spreadsheet requests. The
+`SpreadsheetRequest` is the command interface which defines a single `execute()` method.
+One command class was created to handle cell updates: `CellUpdateRequest`.
+
+The usage of the `CellUpdateRequest` is rather simple. You give it a cell coordinate and
+either a new value or new expression. It will then update the cell value or expression
+(depending on which is given) for the cell located at the given coordinates.
+
+Internally, `CellUpdateRequest` follows an algorithm like so:
+- Get the cell being updated from the cell coordinate
+- If updating the value, simply set the value and call `cell.notifyObservers()`.
+  Otherwise, if updating the expression, move on to the next step.
+- If updating the expression, first determine all the cells that this cell depends on.
+- For each of those cells, remove this cell as a dependency
+- Then, for the new expression, determine all the cells that this cell with depend on
+- For each of those cells, add this cell as a dependency.
+
+In the `SpreadsheetController`, the `postCellGrid()` method was refactored to build a
+`CellUpdateRequest` command object and use that to update the cell value.
+
+
