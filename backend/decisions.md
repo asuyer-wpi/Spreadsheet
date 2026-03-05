@@ -354,3 +354,84 @@ implementation which supports all the expression node types required for this pr
 
 ![Recursive-descent-class-diagram](./images/parser/Recursive-descent-class-diagra.png)
 
+## Logical, Incomplete, and Conditional operators (independent study)
+
+In addition to refactoring the parser, I added support for three new types of operators:
+- `LogicalOperation`: a type of aggregate operator that always returns a boolean
+    - I implemented: `&&`, `||`, `!`, `==`, `!=`, `<`, `>`, `<=`, `>=`
+- `IncompleteOperation`: an operator that is missing one or more operands
+- `ConditionalOperation`: an aggregate that applies to operands that satisfy a condition
+
+`LogicalOperation`'s are implemented similarly to `ArithmeticOperation` and
+`ArithmeticOperation`, so an explanation is omitted here.
+
+An `IncompleteOperation` represents an operator that has not been fully created. For
+example, `"4 < "` is an incomplete less-than operator. These operators cannot be evaluated
+(calling `evaluate()` will throw an exception); instead, they must be "completed" with the
+missing operand(s). For example, the previous incomplete expression can be completed with
+the value `A2` as `"4 < A2"`, which is a regular less-than operation.
+
+The `IncompleteOperation` class defines an abstract `complete` method to accomplish this
+"completing" action. It takes in a list of missing operands and returns a completed
+`Expression`. In general, there will be a complete version of each incomplete operation
+(e.g., `IncompleteEqualTo` and `EqualTo`).
+
+```java
+public abstract Expression complete(Expression... operands);
+```
+
+As an example of what an implementation of this method would look like, consider the
+`IncompleteLessThan` class:
+
+```java
+class IncompleteLessThan extends IncompleteOperation {
+    // ...
+
+    @Override
+    public Expression complete(Expression... operands) {
+        if (operands.length != 1) {
+            throw new RuntimeException("Expected 1 operand to complete < operator");
+        }
+        Expression left = getOperands().get(0);
+        Expression right = operands[0];
+        return new LessThan(left, right);
+    }
+
+    // ...
+}
+```
+
+To understand why these incomplete operators are useful, we must introduce the
+`ConditionalOperation`. These are functions like `SUMIF` and `COUNTIF` in your typical
+spreadsheet application. They apply an operation to a set of operands that satisfy a given
+condition. For example, `COUNTIF(1 ==, A1:A5, B2)` would count those cells in the range
+`A1:A5` and `B2` that are equal to 1.
+
+The first argument to a conditional operator *must* be an `IncompleteOperation`. During
+evaluation, the incomplete operation is completed with each of the operands and tested to
+see if it is truthy. Only those that are truthy are considered when applying the
+operation. Similar to [[#Aggregate operators (milestone 2)|aggregate operators]], cell
+groups are expanded as individual cells.
+
+To give a complete example, the conditional operation:
+
+```
+COUNTIF(1 ==, A1:A5, B2)
+```
+
+is first expanded as:
+
+```
+COUNTIF(1 ==, A1, A2, A3, A4, A5, B2)
+```
+
+Then, the incomplete equal-to is completed with each of those operands, like `1 == A1`, 
+`1 == A2`, etc.. Those operands for which the completed expression evaluates to true are
+kept. For the sake of our example, suppose the cells `A2` and `B2` have the value 1. This
+means we will effectively get the operation:
+
+```
+COUNT(A2, B2)
+```
+
+
