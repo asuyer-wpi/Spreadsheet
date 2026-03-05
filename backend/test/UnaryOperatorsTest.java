@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import spreadsheet.Model.Cell.CellValue;
 import spreadsheet.Model.Expression.Abs;
+import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.Decrement;
 import spreadsheet.Model.Expression.Increment;
 import spreadsheet.Model.Expression.Max;
@@ -207,6 +208,7 @@ public class UnaryOperatorsTest {
     assertEquals("++" + m.toString(), u.toString());
 
     // Arithmetic operands are wrapped in parenthesis
+    // --(10 * -3)
     Multiplication mul = new Multiplication(
         new Terminal(new CellValue(10)), new Terminal(new CellValue(-3)));
     Increment u2 = new Increment(mul);
@@ -225,9 +227,41 @@ public class UnaryOperatorsTest {
     assertEquals("--" + m.toString(), u.toString());
 
     // Arithmetic operands are wrapped in parenthesis
+    // --(10 * -3)
     Multiplication mul = new Multiplication(
         new Terminal(new CellValue(10)), new Terminal(new CellValue(-3)));
     Decrement u2 = new Decrement(mul);
     assertEquals("--(" + mul.toString() + ")", u2.toString());
   }
+
+  // Error tests
+
+  @Test
+  public void incrementOnCellGroup() {
+    CellReference r = new CellReference("A1:B4");
+    Increment u = new Increment(r);
+    assertThrows(RuntimeException.class, () -> u.evaluate());
+  }
+
+  @Test
+  public void decrementOnCellGroup() {
+    CellReference r = new CellReference("A1:B4");
+    Decrement u = new Decrement(r);
+    assertThrows(RuntimeException.class, () -> u.evaluate());
+  }
+
+  @Test
+  public void negOnCellGroup() {
+    CellReference r = new CellReference("A1:B4");
+    Neg u = new Neg(r);
+    assertThrows(RuntimeException.class, () -> u.evaluate());
+  }
+
+  @Test
+  public void absOnCellGroup() {
+    CellReference r = new CellReference("A1:B4");
+    Abs u = new Abs(r);
+    assertThrows(RuntimeException.class, () -> u.evaluate());
+  }
+
 }
