@@ -22,11 +22,12 @@ public abstract class ConditionalOperation extends Operation {
   @Override
   public CellValue evaluate() {
     List<Expression> startingOperands = getOperands();
-    IncompleteOperation condition = (IncompleteOperation) startingOperands.remove(0);
+    IncompleteOperation condition = (IncompleteOperation) startingOperands.get(0);
     List<Expression> allOperands = new ArrayList<>();
 
     // Expand cell groups as individidual cell references
-    for (Expression op : startingOperands) {
+    for (int i = 1; i < startingOperands.size(); i++) {
+      Expression op = startingOperands.get(i);
       if (op instanceof CellReference) {
         List<CellCoord> referenced = ((CellReference) op).getReferenced();
         for (CellCoord coord : referenced) {

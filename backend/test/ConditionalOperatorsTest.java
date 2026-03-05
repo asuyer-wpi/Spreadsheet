@@ -145,11 +145,11 @@ public class ConditionalOperatorsTest {
 
   @Test
   public void sumIfToString() {
-    // SUMIF(0 <=, B1:B3)
+    // SUMIF(0 <, B1:B4)
     SumIf c = new SumIf(
-        new IncompleteLessThanOrEqualTo(new Terminal(new CellValue(0))),
-        new CellReference("B1:B3"));
-    assertEquals("SUMIF(0 <=, B1:B3)", c.toString());
+        new IncompleteLessThan(new Terminal(new CellValue(0))),
+        new CellReference("B1:B4"));
+    assertEquals("SUMIF(0 <, B1:B4)", c.toString());
   }
 
   @Test
