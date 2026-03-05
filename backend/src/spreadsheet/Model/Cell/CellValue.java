@@ -32,7 +32,22 @@ public class CellValue {
     public boolean isDouble() { return value instanceof Double; }
     public boolean isInteger() { return value instanceof Integer; }
     public boolean isList() { return value instanceof List; }
+    public boolean isBoolean() { return value instanceof Boolean; }
 
+    public boolean isTruthy() { 
+      // If this is a boolean, return the boolean value
+      if (value instanceof Boolean) {
+          return (Boolean) value;
+      }
+
+      // If this is numeric, return true if nonzero
+      if (isDouble() || isInteger()) {
+          return asDouble() != 0.0;
+      }
+
+      // Return false for all other cases
+      return false;
+    }
 
     public Double asDouble()  {
         if (isDouble() || isInteger())  return ((Number) value).doubleValue();
@@ -45,6 +60,34 @@ public class CellValue {
     }
 
     public String toString() {
-        return  (isEmpty()) ? "" : value.toString();
+        if (isEmpty()) return "";
+        if (isBoolean()) return value.toString().toUpperCase();
+        return value.toString();
     }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((value == null) ? 0 : value.hashCode());
+        return result;
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        CellValue other = (CellValue) obj;
+        if (value == null) {
+            if (other.value != null)
+                return false;
+        } else if (!value.equals(other.value))
+            return false;
+        return true;
+    }
+
+
 }

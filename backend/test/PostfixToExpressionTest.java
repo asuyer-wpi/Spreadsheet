@@ -5,111 +5,137 @@
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
-import spreadsheet.Model.Cell.CellValue;
-import spreadsheet.Model.Expression.Expression;
-import spreadsheet.Model.Parser.ExpressionParser;
-
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.LinkedList;
-import java.util.Queue;
+import java.lang.Class;
 
-/**
- * Testing of `Expressionparser.postfixToExpression`
- */
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestInstance.Lifecycle;
+
+import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Sum;
+import spreadsheet.Model.Expression.Multiplication;
+import spreadsheet.Model.Expression.Operation;
+import spreadsheet.Model.Expression.Subtraction;
+import spreadsheet.Model.Expression.Terminal;
+import spreadsheet.Model.Parser.DefaultExpressionFactory;
+import spreadsheet.Model.Parser.DefaultTokenProperties;
+import spreadsheet.Model.Parser.ParserException;
+import spreadsheet.Model.Parser.ShuntingYardParser;
+import spreadsheet.Model.Parser.Token;
+import spreadsheet.Model.Parser.TokenStream;
+import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
+import spreadsheet.Model.Parser.Tokens.CloseParenthesisToken;
+import spreadsheet.Model.Parser.Tokens.IdentifierToken;
+import spreadsheet.Model.Parser.Tokens.NumberToken;
+import spreadsheet.Model.Parser.Tokens.OpenParenthesisToken;
+import spreadsheet.Model.Parser.Tokens.OperatorToken;
+import spreadsheet.Model.Parser.Tokens.SeparatorToken;
+
+@TestInstance(Lifecycle.PER_CLASS)
 public class PostfixToExpressionTest {
-  private static Method postfixToExpression;
+
+  private Method postfixToExpression;
+  private Constructor<?> argCountToken;
+  private ShuntingYardParser parser;
+  private TokenStream stream;
+  private Expression expression;
 
   @BeforeAll
-  static void init() throws NoSuchMethodException, SecurityException {
+  public void init() throws NoSuchMethodException, SecurityException, ClassNotFoundException {
     // Construct the `postfixToExpression` method of the `ExpressionParser` class
     // so that it can be tested in isolation
-    Class<?> clazz = ExpressionParser.class;
-    postfixToExpression = clazz.getDeclaredMethod("postfixToExpression", Queue.class);
+    Class<?> clazz = ShuntingYardParser.class;
+    postfixToExpression = clazz.getDeclaredMethod("postfixToExpression", TokenStream.class);
     postfixToExpression.setAccessible(true);
+
+    Class<?> ArgCountToken = Class.forName(clazz.getName() + "$ArgCountToken");
+    argCountToken = ArgCountToken.getConstructor(ShuntingYardParser.class, Integer.class);
+    argCountToken.setAccessible(true);
+  }
+
+  @BeforeEach
+  public void setup() {
+    stream = new TokenStream();
+    parser = new ShuntingYardParser(
+      new DefaultTokenProperties(),
+      new DefaultExpressionFactory()
+    );
+  }
+
+  /**
+   * Invokes the {@code infixToPostfix} method and sets {@code stream} to the
+   * return value.
+   */
+  public void invoke() {
+    expression = (Expression) assertDoesNotThrow(() -> postfixToExpression.invoke(parser, stream));
   }
 
   @Test
-  public void singleConstant() throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-    Queue<String> outputQueue = new LinkedList<>();
-    outputQueue.add("11.0");
-    Expression result = (Expression) postfixToExpression.invoke(null, outputQueue);
-
-    CellValue evaluated = result.evaluate();
-    assertFalse(evaluated.isEmpty());
-    assertTrue(evaluated.isDouble());
-    assertEquals(11.0, evaluated.asDouble());
+  public void oneNumber() {
+    stream.append(new NumberToken("123"));
+    invoke();
+    assertInstanceOf(Terminal.class, expression);
   }
 
   @Test
-  public void sumOfTwoConstants() throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-    // 10.0 5.0 +  -->  10.0 + 5.0
-    Queue<String> outputQueue = new LinkedList<>();
-    outputQueue.add("10.0");
-    outputQueue.add("5.0");
-    outputQueue.add("+");
-    Expression result = (Expression) postfixToExpression.invoke(null, outputQueue);
-    CellValue evaluated = result.evaluate();
-
-    assertFalse(evaluated.isEmpty());
-    assertTrue(evaluated.isDouble());
-    assertEquals(15.0, evaluated.asDouble());
+  public void simpleArithmeticExpression() {
+    // 123 312 + -> 123 + 321
+    stream.append(new NumberToken("123"));
+    stream.append(new NumberToken("321"));
+    stream.append(new OperatorToken("+"));
+    invoke();
+    assertInstanceOf(Operation.class, expression);
+    assertInstanceOf(Terminal.class, expression.getOperands().get(0));
+    assertInstanceOf(Terminal.class, expression.getOperands().get(1));
+    assertEquals(123, expression.getOperands().get(0).evaluate().asDouble());
+    assertEquals(321, expression.getOperands().get(1).evaluate().asDouble());
   }
 
   @Test
-  public void sumOfThreeConstants() throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-    // 1 2 3 + +  -->  1 + (2 + 3)
-    Queue<String> outputQueue = new LinkedList<>();
-    outputQueue.add("1");
-    outputQueue.add("2");
-    outputQueue.add("3");
-    outputQueue.add("+");
-    outputQueue.add("+");
-    Expression result = (Expression) postfixToExpression.invoke(null, outputQueue);
-    CellValue evaluated = result.evaluate();
-
-    assertFalse(evaluated.isEmpty());
-    assertTrue(evaluated.isDouble());
-    assertEquals(6, evaluated.asDouble());
+  public void multipleOperatorExpression() {
+    // 1 2 * 3 - -> 1 * 2 - 3
+    stream.append(new NumberToken("1"));
+    stream.append(new NumberToken("2"));
+    stream.append(new OperatorToken("*"));
+    stream.append(new NumberToken("3"));
+    stream.append(new OperatorToken("-"));
+    invoke();
+    assertInstanceOf(Subtraction.class, expression);
+    Expression left = expression.getOperands().get(0);
+    Expression right = expression.getOperands().get(1);
+    assertInstanceOf(Multiplication.class, left);
+    assertInstanceOf(Terminal.class, right);
+    assertEquals(3, right.evaluate().asDouble());
+    Expression leftLeft = left.getOperands().get(0);
+    Expression leftRight = left.getOperands().get(1);
+    assertInstanceOf(Terminal.class, leftLeft);
+    assertInstanceOf(Terminal.class, leftRight);
+    assertEquals(1, leftLeft.evaluate().asDouble());
+    assertEquals(2, leftRight.evaluate().asDouble());
   }
 
   @Test
-  public void sumAndMultiplication() throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-    // 4 2 3 + *  -->  4 * (2 + 3)
-    Queue<String> outputQueue = new LinkedList<>();
-    outputQueue.add("4");
-    outputQueue.add("2");
-    outputQueue.add("3");
-    outputQueue.add("+");
-    outputQueue.add("*");
-    Expression result = (Expression) postfixToExpression.invoke(null, outputQueue);
-    CellValue evaluated = result.evaluate();
-
-    assertFalse(evaluated.isEmpty());
-    assertTrue(evaluated.isDouble());
-    assertEquals(20, evaluated.asDouble());
-  }
-
-  @Test
-  public void nestedOperations() throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-    // 4 6 3 / 1 + *  -->  4 * ((6 / 3) + 1)
-    Queue<String> outputQueue = new LinkedList<>();
-    outputQueue.add("4");
-    outputQueue.add("6");
-    outputQueue.add("3");
-    outputQueue.add("/");
-    outputQueue.add("1");
-    outputQueue.add("+");
-    outputQueue.add("*");
-    Expression result = (Expression) postfixToExpression.invoke(null, outputQueue);
-    CellValue evaluated = result.evaluate();
-
-    assertFalse(evaluated.isEmpty());
-    assertTrue(evaluated.isDouble());
-    assertEquals(12, evaluated.asDouble());
+  public void simpleAggregate()
+      throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    // 1 2 3 SUM -> SUM(1,2,3)
+    stream.append(new NumberToken("1"));
+    stream.append(new NumberToken("2"));
+    stream.append(new NumberToken("3"));
+    stream.append(new IdentifierToken("SUM"));
+    stream.append((Token) argCountToken.newInstance(parser, 3)); // <-- arg count token
+    invoke();
+    assertInstanceOf(Sum.class, expression);
+    assertInstanceOf(Terminal.class, expression.getOperands().get(0));
+    assertInstanceOf(Terminal.class, expression.getOperands().get(1));
+    assertInstanceOf(Terminal.class, expression.getOperands().get(2));
+    assertEquals(1, expression.getOperands().get(0).evaluate().asDouble());
+    assertEquals(2, expression.getOperands().get(1).evaluate().asDouble());
+    assertEquals(3, expression.getOperands().get(2).evaluate().asDouble());
   }
 
 }
