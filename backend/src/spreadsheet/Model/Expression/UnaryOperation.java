@@ -7,9 +7,9 @@ package spreadsheet.Model.Expression;
 
 import spreadsheet.Model.Cell.CellValue;
 
-public abstract class UnaryOperator extends Operation {
+public abstract class UnaryOperation extends Operation {
 
-  public UnaryOperator(Expression operand) {
+  public UnaryOperation(Expression operand) {
     super(1);
     addOperand(operand);
   }

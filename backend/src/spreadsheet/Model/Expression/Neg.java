@@ -5,7 +5,7 @@
 
 package spreadsheet.Model.Expression;
 
-public class Neg extends UnaryOperator {
+public class Neg extends UnaryOperation {
 
   public Neg(Expression operand) {
     super(operand);

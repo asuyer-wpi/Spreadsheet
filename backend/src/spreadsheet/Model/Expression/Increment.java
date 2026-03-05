@@ -5,7 +5,7 @@
 
 package spreadsheet.Model.Expression;
 
-public class Increment extends UnaryOperator {
+public class Increment extends UnaryOperation {
 
   public Increment(Expression operand) {
     super(operand);

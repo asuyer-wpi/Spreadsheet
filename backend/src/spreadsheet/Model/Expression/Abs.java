@@ -5,7 +5,7 @@
 
 package spreadsheet.Model.Expression;
 
-public class Abs extends UnaryOperator {
+public class Abs extends UnaryOperation {
 
   public Abs(Expression operand) {
     super(operand);
