@@ -129,9 +129,40 @@ public class CellObserverTest {
     assertEquals(148, testCell.getCellValue().asDouble());
   }
 
-  // TODO: Removing observers
+  @Test
+  public void removeAfterEvaluating() {
+    CellReference ref = new CellReference("A1:A2");
+    Sum sum = new Sum(ref); // SUM(A1:A2)
+    testCell.setExpression(sum);
+    A1.addObserverCell(testCell);
+    A2.addObserverCell(testCell);
 
+    // A1 + A2
+    assertEquals(124, testCell.getCellValue().asDouble());
 
-  // TODO: Setting expression
+    // Remove A1 as a dependency, then update A1
+    A1.removeObserverCell(testCell);
+    A1.setCellValue(new CellValue(-5));
+    A1.notifyObservers();
+    // testCell does not update
+    assertEquals(124, testCell.getCellValue().asDouble());
+  }
+
+  @Test
+  public void updateCellExpressionInExpression() {
+    CellReference ref = new CellReference("A2");
+    Terminal num = new Terminal(new CellValue(5));
+    Addition add = new Addition(ref, num); // A2 + 5
+    testCell.setExpression(add);
+    A2.addObserverCell(testCell);
+    assertEquals(1 + 5, testCell.getCellValue().asDouble());
+
+    // Update A1 expression and notify observers
+    A2.setExpression(new Addition(
+        new Terminal(new CellValue(1)),
+        new Terminal(new CellValue(2))));
+    A2.notifyObservers();
+    assertEquals(1 + 2 + 5, testCell.getCellValue().asDouble());
+  }
 
 }
