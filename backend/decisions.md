@@ -111,8 +111,16 @@ worry at all about cell groups and instead treat everything like a single cell r
 
 ## Unary operators (milestone 3)
 
-#todo
+Unary operators are implemented very similarly to arithmetic operators. An abstract
+`UnaryOperation` class serves as the base class for all operators which take a single
+operand. It defines an `applyOperation` abstract method for subclasses to implement.
 
+```java
+protected abstract Double applyOperation(Double operand);
+```
+
+Since unary operators always operate on numeric values and return numeric values, the
+method argument and return type can be `Double`.
 
 ## Cell Observers and automatic updates (milestone 3)
 
@@ -179,7 +187,6 @@ either a new value or new expression. It will then update the cell value or expr
 Internally, `CellUpdateRequest` follows an algorithm like so:
 - Get the cell being updated from the cell coordinate
 - If updating the value, simply set the value and call `cell.notifyObservers()`.
-  Otherwise, if updating the expression, move on to the next step.
 - If updating the expression, first determine all the cells that this cell depends on.
 - For each of those cells, remove this cell as a dependency
 - Then, for the new expression, determine all the cells that this cell with depend on
@@ -187,5 +194,4 @@ Internally, `CellUpdateRequest` follows an algorithm like so:
 
 In the `SpreadsheetController`, the `postCellGrid()` method was refactored to build a
 `CellUpdateRequest` command object and use that to update the cell value.
-
 

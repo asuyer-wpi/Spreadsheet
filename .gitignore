@@ -9,6 +9,7 @@ backend/.DS_Store
 .env.production.local
 .env
 ltex.dictionary.en-US.txt
+ltex.hiddenFalsePositives.en-US.txt
 
 # Compiled class file
 *.class
