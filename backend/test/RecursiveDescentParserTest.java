@@ -17,6 +17,7 @@ import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Increment;
 import spreadsheet.Model.Expression.Operation;
 import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Expression.Sum;
@@ -186,6 +187,34 @@ public class RecursiveDescentParserTest {
     assertEquals(10, leftLeft.evaluate().asDouble());
     assertEquals(20, leftRight.evaluate().asDouble());
   }
+
+  @Test
+  public void incremementToken() {
+    appendToken(new OperatorToken("++"));
+    appendToken(new NumberToken("15"));
+    Expression result = parse();
+    assertInstanceOf(Increment.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(16, result.evaluate().asDouble());
+  }
+
+  @Test
+  public void doubleIncrementToken() {
+    appendToken(new OperatorToken("++"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new OperatorToken("++"));
+    appendToken(new NumberToken("15"));
+    appendToken(new CloseParenthesisToken(")"));
+    Expression result = parse();
+    assertInstanceOf(Increment.class, result);
+    Expression op = result.getOperands().get(0);
+    assertInstanceOf(Increment.class, op);
+    op = op.getOperands().get(0);
+    assertInstanceOf(Terminal.class, op);
+    assertEquals(17, result.evaluate().asDouble());
+  }
+
 
   // TODO: Once implemented, try parsing unary operators
 

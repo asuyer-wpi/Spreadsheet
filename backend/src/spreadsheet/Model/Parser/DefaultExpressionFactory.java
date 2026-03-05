@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 import spreadsheet.Model.Cell.CellValue;
+import spreadsheet.Model.Expression.Abs;
 import spreadsheet.Model.Expression.Addition;
 import spreadsheet.Model.Expression.And;
 import spreadsheet.Model.Expression.IncompleteAnd;
@@ -19,6 +20,7 @@ import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.Count;
 import spreadsheet.Model.Expression.CountA;
 import spreadsheet.Model.Expression.CountIf;
+import spreadsheet.Model.Expression.Decrement;
 import spreadsheet.Model.Expression.Division;
 import spreadsheet.Model.Expression.EqualTo;
 import spreadsheet.Model.Expression.IncompleteEqualTo;
@@ -33,6 +35,7 @@ import spreadsheet.Model.Expression.IncompleteLessThan;
 import spreadsheet.Model.Expression.LessThanOrEqualTo;
 import spreadsheet.Model.Expression.IncompleteLessThanOrEqualTo;
 import spreadsheet.Model.Expression.Multiplication;
+import spreadsheet.Model.Expression.Neg;
 import spreadsheet.Model.Expression.Not;
 import spreadsheet.Model.Expression.IncompleteNot;
 import spreadsheet.Model.Expression.NotEqualTo;
@@ -40,6 +43,7 @@ import spreadsheet.Model.Expression.IncompleteNotEqualTo;
 import spreadsheet.Model.Expression.IncompleteOperation;
 import spreadsheet.Model.Expression.Or;
 import spreadsheet.Model.Expression.IncompleteOr;
+import spreadsheet.Model.Expression.Increment;
 import spreadsheet.Model.Expression.Subtraction;
 import spreadsheet.Model.Expression.Sum;
 import spreadsheet.Model.Expression.SumIf;
@@ -82,6 +86,10 @@ public class DefaultExpressionFactory implements ExpressionFactory {
     operatorCreatorMap.put("!=",
         (operands) -> operands.length == 1 ? new IncompleteNotEqualTo(operands[0])
             : new NotEqualTo(operands[0], operands[1]));
+    operatorCreatorMap.put("++", (operands) -> new Increment(operands[0]));
+    operatorCreatorMap.put("--", (operands) -> new Decrement(operands[0]));
+    operatorCreatorMap.put("NEG", (operands) -> new Neg(operands[0]));
+    operatorCreatorMap.put("ABS", (operands) -> new Abs(operands[0]));
     operatorCreatorMap.put("SUM", (operands) -> new Sum(operands));
     operatorCreatorMap.put("COUNT", (operands) -> new Count(operands));
     operatorCreatorMap.put("COUNTA", (operands) -> new CountA(operands));
