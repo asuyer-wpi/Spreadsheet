@@ -112,6 +112,7 @@ public class RecursiveDescentParserTest {
     assertInstanceOf(Operation.class, result);
     assertInstanceOf(Sum.class, result);
     List<Expression> operands = result.getOperands();
+    assertEquals(3, operands.size());
     assertInstanceOf(Terminal.class, operands.get(0));
     assertInstanceOf(CellReference.class, operands.get(1));
     assertInstanceOf(CellReference.class, operands.get(2));
