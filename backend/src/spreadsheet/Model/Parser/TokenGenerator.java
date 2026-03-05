@@ -19,8 +19,8 @@ public interface TokenGenerator {
    * <br>
    * 
    * To signify the end of an input stream, pass an End-Of-Text character ('\003')
-   * as the input. This will return attempt to return the current token if it
-   * matches anything.
+   * as the input. This will attempt to return the current token if it matches
+   * anything.
    */
   public Token feed(char c);
 

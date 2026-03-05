@@ -7,6 +7,9 @@ package spreadsheet.Model.Parser;
 
 import spreadsheet.Model.Expression.Expression;
 
+/**
+ * Constructs nodes in an {@code Expression} tree from {@code Token}s.
+ */
 public interface ExpressionFactory {
 
   /**

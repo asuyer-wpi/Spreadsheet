@@ -195,3 +195,159 @@ Internally, `CellUpdateRequest` follows an algorithm like so:
 In the `SpreadsheetController`, the `postCellGrid()` method was refactored to build a
 `CellUpdateRequest` command object and use that to update the cell value.
 
+## Refactored parser (independent study)
+
+The `ExpressionParser` class has been refactored with the following goals in mind:
+- Easily support different parsing strategies (shunting yard, recursive descent, etc.)
+- Easily extensible with new operators / token types
+
+> [!NOTE] Testing with the new parser
+> To avoid conflicts with the original parser, the new parser is named
+> `ExpressionParser2`. For grading purposes, if you want to use the new parser, replace
+> all instances of `ExpressionParser.convertExpression()` with
+> `ExpressionParser.convertExpression2()`.
+
+### High-level steps
+
+At a high level, the role of the `ExpressionParser` is to convert expression strings into
+`Expression` objects. It does so using a 2-step process:
+1. **Lexing**: Converting an expression string into a stream of tokens.
+2. **Parsing**: Converting a token stream into an `Expression` object.
+
+To illustrate this process, consider the expression string `"4 + SUM(A1, 9 / 3, B2:C4)"`. 
+The lexer converts this string into a list of tokens. Note that multi-character symbols
+are grouped together into a single token. The parser then takes this token stream and
+builds an `Expression` tree. See the image below.
+
+![[./images/parser/High-level-steps.png]]
+
+The lexing and parsing operations are represented with two interfaces: `Lexer` and
+`Parser`. The `ExpressionParser` follows the **program to an interface** design principle
+and assumes nothing about the details of these steps. The class diagram below illustrates
+the high-level design contianing these interfaces.
+
+![[./images/parser/High-level-class-diagram.png]]
+
+The following sections discuss the specific `Lexer` and `Parser` implementations that I
+created.
+
+### Tokens
+
+Tokens are a single element of an expression, like `+`, `SUM`, `3.14`, and `)`. There are
+many different types of tokens, like operators, identifiers, and numbers, that have
+different syntactic meanings when they are parsed. For example, an operator token is
+expected to appear in between two other tokens. All these tokens types need to implement a
+common interface so that they can be handled together. To support this, I created the
+`Token` interface, which is defined as follows:
+
+```java
+public interface Token {
+    /**
+     * Returns the string that was used to generate this token
+     */
+    public String getLexeme();
+
+    /**
+     * Returns the value of this token, or null if this token does not have a value
+     */
+    public Object getLiteral();
+}
+```
+
+All tokens are created from a sequence of text, known as the lexeme. Some tokens also have
+a literal value; for example, number tokens like "3.14" have a numeric value.
+
+My implementation of the parser defines the following token types:
+- `OpenParenthesisToken` and `CloseParenthesisToken`: for expressions blocks `( ... )`
+- `NumberToken`: for numeric values
+- `CellReferenceToken`: for cell references 
+- `OperatorToken`: for operators that are surrounded by other tokens
+- `IdentifierToken`: for function-like operators
+- `SeparatorToken`: separates arguments of a function
+- `BooleanToken`: for boolean literals `TRUE` and `FALSE`
+
+This design allows you to create new token types easily by subclassing the `Token`
+interface.
+
+### Lexer implementation
+
+I implemented a **maximal munch lexer** to tokenize an input string. The idea behind this
+lexing strategy is that the input string is consumed one character at a time, and a token
+is created once the longest possible sequence of characters that matches a valid token is
+encountered. Read more about it [here](https://en.wikipedia.org/wiki/Maximal_munch).
+
+The `MaximalMunchLexer` class implements the `Lexer` interface and feeds characters one at
+a time to a `TokenGenerator` object. The `TokenGenerator` object returns tokens as they
+are created, and the `MaximalMunchLexer` accumulates these tokens in a stream. The
+interaction between the `MaximalMunchLexer` and the `TokenGenerator` is illustrated below.
+
+![[./images/parser/Maximal-munch-class-diagram.png]]
+
+`TokenGenerator` is an interface, which means concrete implementations can support certain
+token types. If you want to support new tokens, then you need only modify the concrete
+class without touching the `MaximalMunchLexer`. I provide a `DefaultTokenGenerator`
+implementation which supports all the token types required for this project.
+
+![[./images/parser/Maximal-munch-class-diagram.png]]
+
+### Parser implementation
+
+I created two implementations of the `Parser` interface: `ShuntingYardParser` and
+`RecursiveDescentParser`. For former is essentially a recreation of the existing
+`ExpressionParser` provided with the starter code. The latter is a more advanced parser
+based off of context-free grammar in Backus-Normal-Form (BNF).
+
+Since an explanation for the Shunting Yard algorithm is already provided in the starter
+code, I will not explain it much here. You can also read
+[here](https://en.wikipedia.org/wiki/Shunting_yard_algorithm) for an explanation of the
+algorithm.
+
+My `RecursiveDescentParser` implementation is heavily inspired by 
+[this](https://craftinginterpreters.com/parsing-expressions.html) article. I recommend
+reading that for an in-depth explanation of how this parsing strategy works. I will
+provide a simplified explanation here.
+
+The first step in creating a recursive descent parser is defining a grammar for the
+language being parsed (in our case, spreadsheet expressions). The grammar has to be
+defined in a way that is **unambiguous** as to avoid infinite recursion. The grammar which
+I used is show below:
+
+```bnf
+expression     -> logical ;
+logical        -> equality ( ( "&&" | "||" ) equality )* ;
+equality       -> comparison ( ( "!=" | "==" ) comparison )* ;
+comparison     -> term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
+term           -> factor ( ( "-" | "+" ) factor )* ;
+factor         -> unary ( ( "/" | "*" ) unary )* ;
+
+unary          -> ( "++" | "--" | "!" ) unary
+                | primary ;
+
+primary        -> NUMBER 
+                | "TRUE" 
+                | "FALSE"
+                | STRING NUMBER ( ":" STRING NUMBER )?                  // cell reference
+                | "(" expression ")"
+                | functionCall
+
+functionCall   -> STRING "(" expression ( "," expression )* ")" ;
+```
+
+Notice that each production corresponds to a certain precedence level. The productions
+lower down in the list have higher precedence. The highest precedence tokens are numbers,
+booleans, cell references, function calls, and expressions surrounded in parentheses.
+
+In code, each production rule becomes a method, each `( ... )*` becomes a loop, and each
+`|` or `( ... )?` becomes an if statement. By looking at the code, you will be able to see
+the similarity with the grammar.
+
+When it comes to the actual construction of `Expression` nodes, I defined the
+`ExpressionFactory` interface, which defines factory methods for creating leaf and
+composite nodes from a `Token`. This decouples the `RecursiveDescentParser` from the
+entire `Expression` hierarchy, which means new `Expression` node types can be created
+without touching the `RecursiveDescentParser`. I provide a `DefaultTokenFactory`
+implementation which supports all the expression node types required for this project.
+
+!![[./images/parser/Recursive-descent-class-diagra.png]]
+
+

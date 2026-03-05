@@ -7,8 +7,6 @@ package spreadsheet.Model.Parser;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
 
 import spreadsheet.Model.Expression.Expression;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;

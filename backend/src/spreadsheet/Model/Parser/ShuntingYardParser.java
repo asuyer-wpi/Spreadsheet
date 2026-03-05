@@ -9,12 +9,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 
 import spreadsheet.Model.Expression.Expression;
 
+/**
+ * Parses a token stream using the Shunting Yard algorithm.
+ */
 public class ShuntingYardParser implements Parser {
 
   private TokenPropertyDefinition properties;
