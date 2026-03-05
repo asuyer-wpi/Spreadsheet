@@ -72,6 +72,14 @@ public class ExpressionParser {
         return expression;
     }
 
+  /**
+   * Convert an expression using the revised parser
+   */
+  public static Expression convertExpression2(String rawExpression) {
+    ExpressionParser2 parser = new ExpressionParser2();
+    return parser.convertExpression(rawExpression);
+  }
+
     /**
      * ------------------------------------------------
      *      STEP 1: TOKENIZE TO INFIX FORMAT
