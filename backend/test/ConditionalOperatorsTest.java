@@ -13,6 +13,8 @@ import spreadsheet.Model.Cell.Cell;
 import spreadsheet.Model.Cell.CellValue;
 import spreadsheet.Model.Expression.CellReference;
 import spreadsheet.Model.Expression.IncompleteEqualTo;
+import spreadsheet.Model.Expression.IncompleteGreaterThanOrEqualTo;
+import spreadsheet.Model.Expression.IncompleteLessThan;
 import spreadsheet.Model.Expression.SumIf;
 import spreadsheet.Model.Expression.Terminal;
 
@@ -37,13 +39,41 @@ public class ConditionalOperatorsTest {
 
   @Test
   public void sumIfEqualsOne() {
-    // SUMIF(1 =, A1:B2) = SUM(A1, A2)
+    // SUMIF(1 =, A1:B2, 1, 2) = SUM(A1, A2, 1, 2)
     SumIf c = new SumIf(
         new IncompleteEqualTo(new Terminal(new CellValue(1))),
-        new CellReference("A1:B2"));
+        new CellReference("A1:B2"),
+        new Terminal(new CellValue(1)),
+        new Terminal(new CellValue(2)));
     CellValue evaluated = c.evaluate();
     assertTrue(evaluated.isDouble());
-    assertEquals(2, evaluated.asDouble());
+    assertEquals(1 + 1 + 1, evaluated.asDouble());
+  }
+
+  @Test
+  public void sumIfGreaterThanTwo() {
+    // SUMIF(2 <, A1:C2, 0, 5) = SUM(B2, C1, C2, 5)
+    SumIf c = new SumIf(
+        new IncompleteLessThan(new Terminal(new CellValue(2))),
+        new CellReference("A1:C2"),
+        new Terminal(new CellValue(0)),
+        new Terminal(new CellValue(5)));
+    CellValue evaluated = c.evaluate();
+    assertTrue(evaluated.isDouble());
+    assertEquals(3 + 4 + 5 + 5, evaluated.asDouble());
+  }
+
+  @Test
+  public void sumIfLessThenOrEqualToC1() {
+    // SUMIF(C1 >=, A1:D3, 1, 5) = SUM(A1, A2, A3, B1, B2, 1)
+    SumIf c = new SumIf(
+        new IncompleteGreaterThanOrEqualTo(new CellReference("C1")),
+        new CellReference("A1:D3"),
+        new Terminal(new CellValue(1)),
+        new Terminal(new CellValue(5)));
+    CellValue evaluated = c.evaluate();
+    assertTrue(evaluated.isDouble());
+    assertEquals(1 + 1 + 1.5 + 2 + 3 + 4 + 1, evaluated.asDouble());
   }
 
 }
