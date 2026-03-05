@@ -447,7 +447,7 @@ public class RecursiveDescentParserTest {
   }
 
   @Test
-  public void ifWithWrongNumberOfArgs() {
+  public void ifWithTooFewArgs() {
     appendToken(new IdentifierToken("IF"));
     appendToken(new OpenParenthesisToken("("));
     appendToken(new BooleanToken("TRUE"));
@@ -455,6 +455,45 @@ public class RecursiveDescentParserTest {
     appendToken(new NumberToken("2"));
     appendToken(new CloseParenthesisToken(")"));
     assertEquals("Operator 'IF' got wrong number of arguments", parseWithError());
+  }
+
+  @Test
+  public void ifWithTooManyArgs() {
+    // IF(TRUE, 2, 4, 6)
+    appendToken(new IdentifierToken("IF"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new BooleanToken("TRUE"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("2"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("4"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("6"));
+    appendToken(new CloseParenthesisToken(")"));
+    assertEquals("Operator 'IF' got wrong number of arguments", parseWithError());
+  }
+
+
+  @Test
+  public void negWithWrongNumberOfArgs() {
+    appendToken(new IdentifierToken("NEG"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("4"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("2"));
+    appendToken(new CloseParenthesisToken(")"));
+    assertEquals("Operator 'NEG' got wrong number of arguments", parseWithError());
+  }
+
+  @Test
+  public void absWithWrongNumberOfArgs() {
+    appendToken(new IdentifierToken("ABS"));
+    appendToken(new OpenParenthesisToken("("));
+    appendToken(new NumberToken("4"));
+    appendToken(new SeparatorToken(","));
+    appendToken(new NumberToken("2"));
+    appendToken(new CloseParenthesisToken(")"));
+    assertEquals("Operator 'ABS' got wrong number of arguments", parseWithError());
   }
 
 }

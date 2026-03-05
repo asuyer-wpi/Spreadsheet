@@ -88,13 +88,25 @@ public class DefaultExpressionFactory implements ExpressionFactory {
             : new NotEqualTo(operands[0], operands[1]));
     operatorCreatorMap.put("++", (operands) -> new Increment(operands[0]));
     operatorCreatorMap.put("--", (operands) -> new Decrement(operands[0]));
-    operatorCreatorMap.put("NEG", (operands) -> new Neg(operands[0]));
-    operatorCreatorMap.put("ABS", (operands) -> new Abs(operands[0]));
+    operatorCreatorMap.put("NEG", (operands) -> {
+      if (operands.length != 1)
+        throw new IndexOutOfBoundsException();
+      return new Neg(operands[0]);
+    });
+    operatorCreatorMap.put("ABS", (operands) -> {
+      if (operands.length != 1)
+        throw new IndexOutOfBoundsException();
+      return new Abs(operands[0]);
+    });
     operatorCreatorMap.put("SUM", (operands) -> new Sum(operands));
     operatorCreatorMap.put("COUNT", (operands) -> new Count(operands));
     operatorCreatorMap.put("COUNTA", (operands) -> new CountA(operands));
     operatorCreatorMap.put("AVE", (operands) -> new Ave(operands));
-    operatorCreatorMap.put("IF", (operands) -> new If(operands[0], operands[1], operands[2]));
+    operatorCreatorMap.put("IF", (operands) -> {
+      if (operands.length != 3) 
+        throw new IndexOutOfBoundsException();
+      return new If(operands[0], operands[1], operands[2]);
+    });
     operatorCreatorMap.put("SUMIF", (operands) -> {
       if (operands[0] instanceof IncompleteOperation) {
         return new SumIf((IncompleteOperation) operands[0], Arrays.copyOfRange(operands, 1, operands.length));

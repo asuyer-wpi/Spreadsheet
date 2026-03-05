@@ -40,10 +40,16 @@ public class DefaultTokenGenerator implements TokenGenerator {
     // Number (including decimals and negatives) followed by a non-numeric character
     addPattern("^(-?\\d*\\.?\\d+)(?:[^0-9.])", (s) -> new NumberToken(s));
 
-    // One of +,*,/,&&,|| followed by anything, or - followed by a non-numeric
-    // character (since - followed by a numeral should match a negative number
-    // instead)
-    addPattern("^(?:([\\+\\*\\/]|&{2}|\\|{2})(?=.+)|(-)(?=[^0-9.]))", (s) -> new OperatorToken(s));
+    // One of *,/,&&,||,++,-- followed by anything
+    addPattern("^(?:([\\*\\/]|&{2}|\\|{2}|\\+{2}|\\-{2})(?=.+))", (s) -> new OperatorToken(s));
+
+    // - followed by a non-numeric and non-minus character
+    // (- followed by number should match a negative number)
+    // (- followed by - should match -- decrement operator)
+    addPattern("^(\\-)(?=[^0-9.\\-])", (s) -> new OperatorToken(s));
+
+    // + followed by anything except for + (since ++ matches increment operator)
+    addPattern("^(\\+)(?=[^\\+])", (s) -> new OperatorToken(s));
 
     // One of >,<,! followed by anything except = (since that would match with >=
     // or <= or !=)
