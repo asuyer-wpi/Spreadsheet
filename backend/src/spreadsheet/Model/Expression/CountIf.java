@@ -24,7 +24,8 @@ public class CountIf extends ConditionalOperation {
         })
         .toArray(Expression[]::new);
 
-    Count count = new Count(trueOperands);
+    // COUNTIF only counts non-empty cells, so it uses COUNTA
+    CountA count = new CountA(trueOperands);
     return count.evaluate();
   }
 
