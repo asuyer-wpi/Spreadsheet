@@ -19,7 +19,7 @@ import spreadsheet.Model.Parser.Tokens.NumberToken;
 import spreadsheet.Model.Parser.Tokens.OperatorToken;
 
 
-public class ParserTest {
+public class ShuntingYardParserTest {
 
   private Parser parser;
   private TokenStream stream;

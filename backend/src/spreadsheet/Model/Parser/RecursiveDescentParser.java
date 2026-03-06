@@ -165,17 +165,7 @@ public class RecursiveDescentParser implements Parser {
     if (match("(")) {
       Expression expr = expression();
       consume(")", "Expected ')' after expression");
-
-      // Handle an edge case where a negative number appears after closed parenthesis:
-      // ...) -2 
-      // This should be treated as the minus operation, not as a negative number
-      if (stream.peek() instanceof NumberToken && (Double) stream.peek().getLiteral() < 0) {
-        OperatorToken minus = new OperatorToken("-");
-        // Trim leading "-" from the lexeme
-        NumberToken positiveNum = new NumberToken(stream.pop().getLexeme().substring(1));
-        Expression positiveNumNode = factory.createLeaf(positiveNum);
-        expr = factory.createComposite(minus, expr, positiveNumNode);
-      }
+      expr = handleMinusSignEdgeCase(expr);
       return expr;
     }
 
@@ -197,7 +187,9 @@ public class RecursiveDescentParser implements Parser {
     } while (matchSeparator());
 
     consume(")", "Expected ')' to close function argument list");
-    return factory.createComposite(identifier, operands.toArray(new Expression[0]));
+    Expression expr = factory.createComposite(identifier, operands.toArray(new Expression[0]));
+    expr = handleMinusSignEdgeCase(expr);
+    return expr;
   }
 
   // Helper functions
@@ -304,15 +296,24 @@ public class RecursiveDescentParser implements Parser {
     }
   }
 
-  private Expression notNullOrError(Expression expr) {
-    if (expr == null) {
-      if (previous == null) {
-        // Empty stream: allow
-        return null;
-      }
-      throw new ParserException("Missing token");
+  /**
+   * If the next token in the stream is a negative number, treat it as a
+   * subtraction operation and use {@code existingOperand} as one of the operands.
+   * For example, treat "-2" as "minus two" instead of "negative two". Otherwise,
+   * return {@code existingExpressoin} unchanged.
+   */
+  private Expression handleMinusSignEdgeCase(Expression exisingExpression) {
+    // If the next token is a negative number, then treat is as a minus operation
+    // instead
+    Token top = stream.peek();
+    if (top instanceof NumberToken && (Double) top.getLiteral() < 0) {
+      OperatorToken minus = new OperatorToken("-");
+      // Trim leading "-" from the lexeme
+      NumberToken positiveNum = new NumberToken(stream.pop().getLexeme().substring(1));
+      Expression positiveNumNode = factory.createLeaf(positiveNum);
+      return factory.createComposite(minus, exisingExpression, positiveNumNode);
     }
-    return expr;
+    return exisingExpression;
   }
 
 }
