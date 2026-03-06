@@ -207,9 +207,9 @@ The `ExpressionParser` class has been refactored with the following goals in min
 
 > [!NOTE] 
 > To avoid conflicts with the original parser, the new parser is named
-> `ExpressionParser2`. For grading purposes, if you want to use the new parser, replace
-> all instances of `ExpressionParser.convertExpression()` with
-> `ExpressionParser.convertExpression2()`.
+> `ExpressionParser2`. The `ExpressionParser.convertExpression` method has been refactored
+> to use the enw parser. If you want to use the old parser, use
+> `ExpressionParser.convertExpresison2` instead.
 
 ### High-level steps
 

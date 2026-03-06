@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import spreadsheet.Model.Expression.Expression;
+import spreadsheet.Model.Expression.Terminal;
 import spreadsheet.Model.Parser.Tokens.CellReferenceToken;
 import spreadsheet.Model.Parser.Tokens.IdentifierToken;
 import spreadsheet.Model.Parser.Tokens.NumberToken;
@@ -139,7 +140,7 @@ public class RecursiveDescentParser implements Parser {
       if (operand == null && !operator.getLexeme().equals("!")) {
         throw new ParserException("Expected token after '" + operator.getLexeme() + "'");
       } else if (operand == null && operator.getLexeme().equals("!")) {
-        return factory.createComposite(operator, new Expression[0] );
+        return factory.createComposite(operator, new Expression[0]);
       } else {
         return factory.createComposite(operator, new Expression[] { operand });
       }
@@ -164,11 +165,22 @@ public class RecursiveDescentParser implements Parser {
     if (match("(")) {
       Expression expr = expression();
       consume(")", "Expected ')' after expression");
+
+      // Handle an edge case where a negative number appears after closed parenthesis:
+      // ...) -2 
+      // This should be treated as the minus operation, not as a negative number
+      if (stream.peek() instanceof NumberToken && (Double) stream.peek().getLiteral() < 0) {
+        OperatorToken minus = new OperatorToken("-");
+        // Trim leading "-" from the lexeme
+        NumberToken positiveNum = new NumberToken(stream.pop().getLexeme().substring(1));
+        Expression positiveNumNode = factory.createLeaf(positiveNum);
+        expr = factory.createComposite(minus, expr, positiveNumNode);
+      }
       return expr;
     }
 
     if (matchOperator()) {
-      throw new ParserException("Unexpected token: '" + previous.getLexeme() +  "'");
+      throw new ParserException("Unexpected token: '" + previous.getLexeme() + "'");
     }
 
     return null;
@@ -291,7 +303,6 @@ public class RecursiveDescentParser implements Parser {
       throw new ParserException(errorMessage);
     }
   }
-
 
   private Expression notNullOrError(Expression expr) {
     if (expr == null) {

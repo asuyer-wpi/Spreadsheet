@@ -54,7 +54,7 @@ public class ExpressionParser {
      * @param rawExpression is the string literal of the expression - EX: "=A1+A2"
      * @return the Expression object
      */
-    public static Expression convertExpression(String rawExpression){
+    public static Expression convertExpression2(String rawExpression){
         //Remove the = symbol at the start if there is one
         if(rawExpression.startsWith("=")){
             rawExpression = rawExpression.substring(1);
@@ -75,7 +75,7 @@ public class ExpressionParser {
   /**
    * Convert an expression using the revised parser
    */
-  public static Expression convertExpression2(String rawExpression) {
+  public static Expression convertExpression(String rawExpression) {
     ExpressionParser2 parser = new ExpressionParser2();
     return parser.convertExpression(rawExpression);
   }
