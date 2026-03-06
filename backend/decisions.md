@@ -434,3 +434,4 @@ means we will effectively get the operation:
 COUNT(A2, B2)
 ```
 
+
