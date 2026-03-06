@@ -33,6 +33,9 @@ import spreadsheet.Model.Expression.If;
 import spreadsheet.Model.Expression.LessThan;
 import spreadsheet.Model.Expression.IncompleteLessThan;
 import spreadsheet.Model.Expression.LessThanOrEqualTo;
+import spreadsheet.Model.Expression.Max;
+import spreadsheet.Model.Expression.Median;
+import spreadsheet.Model.Expression.Min;
 import spreadsheet.Model.Expression.IncompleteLessThanOrEqualTo;
 import spreadsheet.Model.Expression.Multiplication;
 import spreadsheet.Model.Expression.Neg;
@@ -102,6 +105,9 @@ public class DefaultExpressionFactory implements ExpressionFactory {
     operatorCreatorMap.put("COUNT", (operands) -> new Count(operands));
     operatorCreatorMap.put("COUNTA", (operands) -> new CountA(operands));
     operatorCreatorMap.put("AVE", (operands) -> new Ave(operands));
+    operatorCreatorMap.put("MAX", (operands) -> new Max(operands));
+    operatorCreatorMap.put("MIN", (operands) -> new Min(operands));
+    operatorCreatorMap.put("MEDIAN", (operands) -> new Median(operands));
     operatorCreatorMap.put("IF", (operands) -> {
       if (operands.length != 3) 
         throw new IndexOutOfBoundsException();

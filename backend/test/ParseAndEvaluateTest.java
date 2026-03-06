@@ -95,4 +95,36 @@ public class ParseAndEvaluateTest {
     assertEquals(1.0, value.asDouble());
   }
 
+  @Test
+  public void parserTest11() {
+    String raw = "=MAX(1, 5, 2, 8, -4)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(8, value.asDouble());
+  }
+
+  @Test
+  public void parserTest12() {
+    String raw = "=MIN(1, 5, 2, 8, -4)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(-4, value.asDouble());
+  }
+
+  @Test
+  public void parserTest13() {
+    String raw = "=MEDIAN(1, 5, 2, 8, -4)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(2, value.asDouble());
+  }
+
+  @Test
+  public void parserTest14() {
+    String raw = "=MEDIAN(1, 5, 2, 8, -4, 4)";
+    Expression expression = ExpressionParser.convertExpression(raw);
+    CellValue value = expression.evaluate();
+    assertEquals(3, value.asDouble());
+  }
+
 }
