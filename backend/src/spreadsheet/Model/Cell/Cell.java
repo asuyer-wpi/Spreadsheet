@@ -81,8 +81,10 @@ public class Cell implements CellSubject, CellObserver {
   @Override
   public void update() {
     // Re-evaluate and notify observers of the update
-    this.value = expression.evaluate();
-    notifyObservers();
+    if (expression != null) {
+      this.value = expression.evaluate();
+      notifyObservers();
+    }
   }
 
   @Override
